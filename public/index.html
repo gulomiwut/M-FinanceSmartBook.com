@@ -366,6 +366,35 @@ html,body{min-height:100%;}
 .recovery-result.hidden{display:none}
 #adminRecoveryInput.hidden{display:none}
 
+
+/* UMKM friendly inputs */
+.simple-field-help,.account-explainer{display:block;color:#61786e;font-size:11px;font-weight:400;line-height:1.5;margin-top:3px}
+#transactionModal #transactionHint{font-size:12px;line-height:1.6;background:#eef8f1;border-color:#d0e8d9}
+#transactionModal select optgroup{font-weight:800;color:#235c43}
+#transactionModal select option{font-weight:400;color:#17251f}
+#transactionModal .form-grid label small{font-weight:400}
+.export-feedback{margin:0 16px 14px;padding:10px 13px;background:#edf8f2;border-radius:8px;color:#175d3e;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.export-feedback.error{background:#fff0ef;color:#963a35}
+.export-feedback:empty{display:none}
+.report-export-single{gap:8px;flex-wrap:wrap}
+@media(max-width:540px){.report-export-single{margin:0 12px;gap:5px}.report-export-single .btn{flex:1 1 100%}.export-feedback{margin:0 12px 12px}}
+@media print{.export-feedback{display:none!important}}
+
+@media print{
+  #appRoot,.app-shell,.main-area,.content-wrap,#view-reports{height:auto!important;max-height:none!important;overflow:visible!important;position:static!important;display:block!important;transform:none!important}
+  .formal-page{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;break-inside:auto!important}
+  .formal-table{break-inside:auto!important;page-break-inside:auto!important}
+  .formal-footer{position:static!important;margin-top:16px!important}
+  #onlineSaveStatus,#cinematicIntro,.login-screen,.intro-overlay,.export-feedback{display:none!important}
+}
+
+/* v2.6 administrator actions */
+#adminActivateDirect:disabled,#adminCreateCode:disabled{opacity:.5;cursor:not-allowed}
+#adminLicenseGeneratedCode{overflow-wrap:anywhere;white-space:normal;font-size:16px}
+.protected-password-label{color:#46715b!important}
+#existingLicenseUser{width:100%;min-height:42px;padding:10px;border:1px solid #d5e3db;border-radius:9px;background:#fff;color:#1d372b;font:inherit}
+#loginLicenseGate #checkDirectLicense{margin-top:7px}
+#adminLicensePanel .admin-issued-actions{flex-wrap:wrap}
 </style>
 
 <style id="gulo-v1-9-3-visual-fixes">
@@ -746,7 +775,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="login-feedback" id="loginFeedback" role="alert" aria-live="polite"></div>
         <button class="login-submit" type="submit">Masuk ke M-Finance SmartBook <span>→</span></button>
       </form>
-      <div id="accountAccessHelp" class="account-access-help"><div class="connection-status" id="loginConnectionStatus" role="status"><span class="status-dot"></span><span>Memeriksa server…</span></div><button type="button" id="adminQuickLogin" class="account-mode-btn">Akses Administrator</button><button type="button" id="openUserRecovery" class="account-mode-btn">Lupa sandi UMKM? Gunakan kode pemulihan</button><details id="adminRecoveryHelp" class="hidden"><summary>Lupa kata sandi administrator?</summary><p>Hanya pemilik deployment yang dapat memulihkan admin melalui Environment Variables di Vercel. Atur ADMIN_USERNAME, ADMIN_PASSWORD, dan naikkan ADMIN_RESET_VERSION, lalu redeploy. Tidak perlu menghapus database.</p></details></div><button type="button" class="login-register-toggle" id="showRegisterButton">Pengguna UMKM baru? <b>BUAT AKUN</b></button>
+      <div id="accountAccessHelp" class="account-access-help"><div class="connection-status" id="loginConnectionStatus" role="status"><span class="status-dot"></span><span>Memeriksa server…</span></div><button type="button" id="adminQuickLogin" class="account-mode-btn">Akses Administrator</button><button type="button" id="openUserRecovery" class="account-mode-btn">Lupa sandi? Gunakan sandi sementara</button><details id="adminRecoveryHelp" class="hidden"><summary>Lupa kata sandi administrator?</summary><p>Hanya pemilik deployment yang dapat memulihkan admin melalui Environment Variables di Vercel. Atur ADMIN_USERNAME, ADMIN_PASSWORD, dan naikkan ADMIN_RESET_VERSION, lalu redeploy. Tidak perlu menghapus database.</p></details></div><button type="button" class="login-register-toggle" id="showRegisterButton">Pengguna UMKM baru? <b>BUAT AKUN</b></button>
       <div class="register-panel hidden" id="registerPanel">
         <div class="register-panel-heading"><b>Daftar akun UMKM</b><span>Isi data usaha untuk mendaftar ke M-Finance SmartBook.</span></div>
         <form id="registerForm" class="login-form">
@@ -772,11 +801,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <div class="login-license-gate hidden" id="loginLicenseGate">
         <b>Lisensi diperlukan untuk akun Pengguna</b>
-        <p>Masukkan kode lisensi MIWUT yang aktif. Administrator tidak memerlukan lisensi.</p>
+        <p>Tunggu aktivasi langsung administrator MIWUT atau masukkan kode lisensi bila diberikan.</p>
         <label for="loginLicenseCode">Kode lisensi</label>
         <input id="loginLicenseCode" type="text" maxlength="80" autocomplete="off" placeholder="MFIN-XXXXXX-XXXXXX-XXXXXX-XXXXXX" />
-        <button type="button" class="btn btn-primary" id="loginActivateLicense">Aktifkan lisensi</button><button type="button" class="btn btn-light" id="cancelOnlineSession">Ganti akun / keluar</button>
-        <small id="loginLicenseFeedback" aria-live="polite">Minta kode lisensi yang diterbitkan oleh Administrator MIWUT.</small>
+        <button type="button" class="btn btn-primary" id="loginActivateLicense">Aktifkan dengan kode</button><button type="button" class="btn btn-light" id="checkDirectLicense">Cek aktivasi admin</button><button type="button" class="btn btn-light" id="cancelOnlineSession">Ganti akun / keluar</button>
+        <small id="loginLicenseFeedback" aria-live="polite">Jika admin sudah mengaktifkan lisensi, klik Cek aktivasi admin.</small>
       </div>
       <div class="login-foot"><span class="login-lock">▣</span> M-Finance SmartBook · Online Edition</div>
       <p class="login-disclaimer">Data akun dan keuangan disimpan di server. Gunakan perangkat tepercaya dan buat backup secara berkala. Akun dan lisensi diverifikasi oleh server.</p>
@@ -864,9 +893,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         </section>
 
         <section class="view" id="view-reports">
-          <div class="page-heading"><div><div class="eyebrow">FINANCIAL STATEMENTS</div><h1>Laporan Keuangan</h1><p>Empat laporan terintegrasi untuk dicetak, disimpan sebagai PDF, atau diunduh ke Excel.</p></div><div class="report-export-actions"><button type="button" class="btn btn-light" id="printReport">▣ Cetak / PDF</button><button type="button" class="btn btn-primary" id="exportAllReportsExcel">↓ Excel 4 Laporan</button></div></div>
+          <div class="page-heading"><div><div class="eyebrow">FINANCIAL STATEMENTS</div><h1>Laporan Keuangan</h1><p>Unduh semua 4 laporan sekaligus atau pilih tab laporan untuk mengunduhnya satu per satu.</p></div><div class="report-export-actions"><button type="button" class="btn btn-light" id="printReport">↓ PDF 4 laporan</button><button type="button" class="btn btn-primary" id="exportAllReportsExcel">↓ Excel 4 Laporan</button></div></div>
           <div class="report-tabs" role="tablist"><button class="report-tab active" data-report="income">Laba Rugi</button><button class="report-tab" data-report="balance">Neraca</button><button class="report-tab" data-report="cashflow">Arus Kas</button><button class="report-tab" data-report="equity">Perubahan Ekuitas</button></div>
-          <article class="panel report-panel"><div class="report-title" id="reportTitle"><div><span class="eyebrow">LAPORAN 01</span><h2>Laporan Laba Rugi</h2><p id="reportPeriod">Periode berjalan</p></div><span class="report-status">Terintegrasi otomatis</span></div><div class="report-export-single"><button type="button" class="btn btn-light btn-sm" id="exportCurrentReportExcel">↓ Excel laporan ini</button></div><div id="reportContent" class="statement-content"></div></article>
+          <article class="panel report-panel"><div class="report-title" id="reportTitle"><div><span class="eyebrow">LAPORAN 01</span><h2>Laporan Laba Rugi</h2><p id="reportPeriod">Periode berjalan</p></div><span class="report-status">Terintegrasi otomatis</span></div><div class="report-export-single"><button type="button" class="btn btn-light btn-sm" id="exportCurrentReportPDF">↓ PDF laporan ini</button><button type="button" class="btn btn-light btn-sm" id="exportCurrentReportExcel">↓ Excel laporan ini</button><button type="button" class="btn btn-light btn-sm" id="exportReportCsv">↓ CSV cadangan (4 laporan)</button></div><div id="reportExportStatus" class="export-feedback" role="status" aria-live="polite"></div><div id="reportContent" class="statement-content"></div></article>
           <div id="formalPrintPackage" class="formal-print-package" aria-hidden="true"></div>
         </section>
 
@@ -964,19 +993,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             </article>
           </div>
           <section class="panel admin-license-panel hidden" id="adminLicensePanel">
-            <div class="panel-heading"><div><span class="eyebrow">MIWUT ADMINISTRATION · LICENSE ISSUANCE</span><h2>Penerbitan Kode Lisensi</h2><p>Buat kode lisensi untuk akun UMKM yang sudah terdaftar. Masa berlaku mulai dihitung saat kode berhasil diaktifkan.</p></div><span class="subtle-tag">Khusus Administrator</span></div>
+            <div class="panel-heading"><div><span class="eyebrow">MIWUT ADMINISTRATION · LICENSE ISSUANCE</span><h2>Penerbitan Kode Lisensi</h2><p>Pilih akun UMKM, paket, dan durasi. Aktifkan langsung di server atau buat kode untuk diberikan kepada pengguna. Jika masih aktif, masa berlaku baru ditambahkan setelah masa berlaku sebelumnya.</p></div><span class="subtle-tag">Khusus Administrator</span></div>
             <form id="adminLicenseForm" class="admin-license-form">
               <label>Paket lisensi<select id="adminLicensePlan" required><option value="Basic">Basic</option><option value="Pro">Pro</option><option value="Enterprise">Enterprise</option><option value="Trial">Trial</option></select></label>
               <label>Masa berlaku<select id="adminLicenseDays" required><option value="30">30 hari</option><option value="90">3 bulan (90 hari)</option><option value="180">6 bulan (180 hari)</option><option value="365">1 tahun (365 hari)</option><option value="730">2 tahun (730 hari)</option></select></label>
               <label>Hubungkan ke akun UMKM<select id="adminLicenseUser"><option value="">Tidak diikat - pengguna pertama yang mengaktifkan</option></select></label>
               <label>Catatan internal (opsional)<input id="adminLicenseNote" type="text" maxlength="100" placeholder="Contoh: Pembayaran invoice 001"></label>
-              <button class="btn btn-primary" type="submit">＋ Buat kode lisensi</button>
+              <button class="btn btn-primary" type="submit" id="adminActivateDirect" data-direct="true" disabled>✓ Aktifkan langsung</button>
+              <button class="btn btn-light" type="submit" id="adminCreateCode" data-direct="false">＋ Buat kode lisensi saja</button>
             </form>
             <div class="admin-license-feedback" id="adminLicenseFeedback" aria-live="polite"></div>
-            <div class="admin-license-result hidden" id="adminLicenseResult"><div><small>KODE LISENSI BARU</small><b id="adminLicenseGeneratedCode">-</b></div><button type="button" class="btn btn-light btn-sm" id="copyGeneratedLicense">Salin kode</button></div>
+            <div class="admin-license-result hidden" id="adminLicenseResult"><div><small id="adminLicenseResultTitle">KODE LISENSI BARU</small><b id="adminLicenseGeneratedCode">-</b></div><button type="button" class="btn btn-light btn-sm" id="copyGeneratedLicense">Salin kode</button></div>
             <div class="panel-heading admin-issued-heading"><div><h3>Database kode lisensi</h3><p>Daftar kode yang diterbitkan, status aktivasi, akun pemilik, dan masa berlaku.</p></div><button type="button" class="btn btn-light btn-sm" id="refreshIssuedLicenses">Perbarui daftar</button></div>
             <div class="admin-issued-list" id="adminIssuedLicensesList"><div class="empty-accounts">Belum ada kode lisensi yang diterbitkan.</div></div>
-            <p class="admin-license-warning"><b>Catatan:</b> penerbitan ini tersimpan di browser/perangkat yang sama. Untuk lisensi lintas perangkat dan penagihan komersial, M-Finance SmartBook memerlukan server lisensi terpusat.</p>
+            <p class="admin-license-warning"><b>Catatan:</b> lisensi disimpan di database server dan berlaku di semua perangkat akun UMKM. Aktivasi langsung tidak memerlukan kode dari pengguna. Pembayaran atau konfirmasi transaksi tetap dikelola oleh administrator.</p>
           </section>
           <div class="license-section-heading"><div><h2>Pilih paket M-Finance SmartBook</h2><p>Struktur paket disiapkan untuk layanan berlangganan MIWUT.</p></div><span class="subtle-tag">Harga segera ditetapkan</span></div>
           <div class="plan-grid">
@@ -985,32 +1015,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             <article class="plan-card featured"><span class="plan-label">USAHA BERKEMBANG</span><h3>Pro</h3><p class="plan-price">Harga ditentukan MIWUT</p><ul><li>Fitur paket Basic</li><li>Analisis kinerja lanjutan</li><li>Prioritas dukungan</li></ul><span class="plan-note">Rencana paket berbayar</span></article>
             <article class="plan-card"><span class="plan-label">SKALA ORGANISASI</span><h3>Enterprise</h3><p class="plan-price">Hubungi MIWUT</p><ul><li>Konfigurasi khusus</li><li>Pengelolaan multi-usaha</li><li>Integrasi sesuai kebutuhan</li></ul><span class="plan-note">Rencana paket khusus</span></article>
           </div>
-          <article class="panel license-security-note"><b>Informasi penting tentang aktivasi versi ini</b><p>Penerbitan dan aktivasi kode lisensi pada Online Edition disimpan dan diverifikasi oleh server. Sistem belum memproses pembayaran dan belum memvalidasi lisensi melalui server; kode tidak tersinkron antarperangkat dan belum aman sebagai pengunci langganan komersial. Sebelum M-Finance SmartBook dijual ke pelanggan, MIWUT perlu menghubungkan aktivasi ke backend, database lisensi, autentikasi, dan payment gateway agar kode tidak dapat disalin atau dimanipulasi dari browser.</p></article>
+          <article class="panel license-security-note"><b>Informasi penting tentang aktivasi versi ini</b><p>Penerbitan dan aktivasi lisensi pada Online Edition disimpan dan diverifikasi oleh server. Pengguna dapat masuk setelah administrator mengaktifkan lisensi atau setelah memasukkan kode yang valid. Sistem ini belum terhubung dengan pembayaran otomatis.</p></article>
         </section>
       </div>
-      <footer class="app-footer"><span>© 2026 M-Finance SmartBook</span><span>Automated bookkeeping · Financial reporting · Performance analytics · Dikembangkan oleh <b>MIWUT</b></span></footer>
+      <footer class="app-footer"><span>© 2026 M-Finance SmartBook · v2.6</span><span>Automated bookkeeping · Financial reporting · Performance analytics · Dikembangkan oleh <b>MIWUT</b></span></footer>
     </main>
   </div>
 
   <dialog class="modal" id="transactionModal">
     <form id="transactionForm" method="dialog">
-      <div class="modal-header"><div><span class="eyebrow">INPUT DATA KEUANGAN</span><h2 id="transactionModalTitle">Tambah transaksi</h2><p>Isi detail transaksi. Jurnal debit-kredit dibuat otomatis.</p></div><button class="close-button" type="button" data-close="transactionModal">×</button></div>
+      <div class="modal-header"><div><span class="eyebrow">INPUT DATA KEUANGAN</span><h2 id="transactionModalTitle">Tambah transaksi</h2><p>Pilih kegiatan usaha, isi jumlah uang, lalu simpan. Jurnal dibuat otomatis.</p></div><button class="close-button" type="button" data-close="transactionModal">×</button></div>
       <input type="hidden" id="editingId" />
       <div class="form-grid">
-        <label class="span-2">Jenis transaksi<select id="txType" required>
-          <option value="sale_cash">Penjualan tunai</option><option value="sale_credit">Penjualan kredit</option><option value="other_income_cash">Pendapatan lain-lain (tunai)</option><option value="purchase_inventory_cash">Pembelian persediaan (tunai)</option><option value="purchase_inventory_credit">Pembelian persediaan (kredit)</option><option value="collect_receivable">Penerimaan pelunasan piutang</option><option value="pay_supplier">Pembayaran utang pemasok</option><option value="expense_cash">Beban operasional (tunai)</option><option value="expense_credit">Beban operasional (belum dibayar)</option><option value="capital">Setoran modal pemilik</option><option value="withdrawal">Prive / penarikan pemilik</option><option value="loan_received">Penerimaan pinjaman</option><option value="loan_payment">Pembayaran pinjaman</option><option value="asset_purchase">Pembelian aset tetap (tunai)</option><option value="depreciation">Penyusutan aset</option><option value="return_cash">Retur penjualan tunai</option><option value="return_credit">Retur penjualan kredit</option><option value="other_ar_advance">Pemberian piutang / uang muka operasional</option><option value="other_ar_collect">Pelunasan piutang lain-lain</option><option value="prepaid_purchase">Pembayaran beban di muka</option><option value="prepaid_recognize">Pengakuan beban dibayar di muka</option><option value="investment_buy">Pembelian investasi lancar</option><option value="investment_redeem">Pencairan investasi lancar (nilai tercatat)</option><option value="pay_expense_payable">Pelunasan utang beban operasional</option><option value="interest_cash">Pembayaran bunga pinjaman tanpa pokok</option><option value="tax_expense_cash">Beban PPh dibayar tunai/bank</option><option value="tax_expense_credit">Pengakuan beban PPh terutang</option><option value="pay_tax">Pelunasan utang PPh</option>
+        <label class="span-2">Apa yang terjadi di usaha Anda?<select id="txType" required aria-describedby="transactionHint">
+          <optgroup label="Penjualan &amp; pendapatan"><option value="sale_cash">Jualan - langsung dibayar</option><option value="sale_credit">Jualan - pelanggan belum bayar</option><option value="collect_receivable">Terima pembayaran pelanggan</option><option value="other_income_cash">Pendapatan lain di luar jualan</option><option value="return_cash">Kembalikan uang pelanggan (retur)</option><option value="return_credit">Batalkan tagihan pelanggan (retur)</option></optgroup>
+<optgroup label="Belanja stok &amp; biaya usaha"><option value="purchase_inventory_cash">Beli stok / bahan jualan - langsung bayar</option><option value="purchase_inventory_credit">Beli stok / bahan jualan - belum bayar</option><option value="pay_supplier">Bayar utang belanja stok</option><option value="expense_cash">Bayar biaya usaha sehari-hari</option><option value="expense_credit">Catat biaya usaha yang belum dibayar</option><option value="pay_expense_payable">Bayar tagihan biaya usaha</option><option value="prepaid_purchase">Bayar sewa / biaya untuk masa depan</option><option value="prepaid_recognize">Pakai bagian biaya yang dibayar di muka</option></optgroup>
+<optgroup label="Modal, pinjaman &amp; uang pemilik"><option value="capital">Tambah modal dari pemilik</option><option value="withdrawal">Ambil uang usaha untuk pribadi</option><option value="loan_received">Terima uang pinjaman</option><option value="loan_payment">Bayar cicilan pinjaman</option><option value="interest_cash">Bayar bunga pinjaman saja</option></optgroup>
+<optgroup label="Peralatan, pajak &amp; pencatatan lain"><option value="asset_purchase">Beli peralatan / aset usaha</option><option value="depreciation">Catat berkurangnya nilai peralatan</option><option value="tax_expense_cash">Bayar pajak penghasilan usaha</option><option value="tax_expense_credit">Catat pajak yang belum dibayar</option><option value="pay_tax">Bayar utang pajak yang sudah dicatat</option><option value="other_ar_advance">Berikan uang muka / pinjaman lain</option><option value="other_ar_collect">Terima kembali uang muka / pinjaman lain</option><option value="investment_buy">Tempatkan uang pada investasi jangka pendek</option><option value="investment_redeem">Cairkan investasi jangka pendek</option></optgroup>
         </select></label>
         <label>Tanggal<input type="date" id="txDate" required /></label>
-        <label>Nominal transaksi (Rp)<input type="number" id="txAmount" min="1" step="1" placeholder="0" required /></label>
-        <label class="span-2">Deskripsi<input type="text" id="txDescription" maxlength="120" placeholder="Contoh: Penjualan produk hari ini" required /></label>
-        <label id="categoryField"><span>Kategori transaksi</span><select id="txCategory" required aria-describedby="categoryHelp"><option value="Penjualan">Penjualan</option></select><small id="categoryHelp" style="font-size:11px;line-height:1.45;color:#587267;font-weight:400">Pilihan kategori mengikuti jenis transaksi.</small></label>
+        <label>Jumlah transaksi (Rp)<input type="number" id="txAmount" min="1" step="1" placeholder="0" required /></label>
+        <label class="span-2">Keterangan transaksi<input type="text" id="txDescription" maxlength="120" placeholder="Contoh: Jual 5 cup Pop Ice" required /></label>
+        <label id="categoryField"><span>Catat sebagai</span><select id="txCategory" required aria-describedby="categoryHelp"><option value="Penjualan">Penjualan</option></select><small id="categoryHelp" style="font-size:11px;line-height:1.45;color:#587267;font-weight:400">Pilih jenis barang atau biaya yang paling sesuai.</small></label>
         <label id="methodField">Metode pembayaran<select id="txMethod"><option>Tunai</option><option>Transfer bank</option><option>QRIS</option><option>Dompet digital</option></select></label>
-        <label id="hppField">HPP barang terjual (Rp)<input type="number" id="txHpp" min="0" step="1" placeholder="0" /></label>
-        <label id="loanClassField">Klasifikasi pinjaman<select id="txLoanClass"><option value="current">Jangka pendek</option><option value="long">Jangka panjang</option></select></label>
-        <label id="interestField">Bunga dibayar (Rp)<input type="number" id="txInterest" min="0" step="1" placeholder="0" /></label>
+        <label id="hppField"><span id="hppLabel">Modal barang yang terjual (HPP)</span><input type="number" id="txHpp" min="0" step="1" placeholder="0" /><small id="hppHelp" class="simple-field-help">Contoh: barang dijual Rp5.000, modal bahan/barang Rp3.000, isi Rp3.000. Untuk jasa tanpa stok, isi 0.</small></label>
+        <label id="loanClassField">Lama pelunasan pinjaman<select id="txLoanClass"><option value="current">Jangka pendek</option><option value="long">Jangka panjang</option></select></label>
+        <label id="interestField">Bunga cicilan saja (Rp)<input type="number" id="txInterest" min="0" step="1" placeholder="0" /></label>
         <label class="span-2">Catatan (opsional)<textarea id="txNotes" rows="2" placeholder="Nomor bukti, nama pelanggan/pemasok, atau keterangan lain..."></textarea></label>
       </div>
-      <div class="modal-info" id="transactionHint">Jurnal akan dibentuk otomatis berdasarkan jenis transaksi.</div>
+      <div class="modal-info" id="transactionHint">Pilih kegiatan sesuai transaksi agar catatan usaha tidak dihitung dua kali.</div>
       <div class="modal-actions"><button type="button" class="btn btn-light" data-close="transactionModal">Batal</button><button type="submit" class="btn btn-primary">Simpan transaksi</button></div>
     </form>
   </dialog>
@@ -1021,33 +1054,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <div class="form-grid">
         <label class="span-2">Tanggal saldo awal<input type="date" id="openingDate" required /></label>
         <div class="span-2" style="font-size:11px;color:#156a45;font-weight:800;border-bottom:1px solid #dcebe1;padding:8px 0 4px">ASET LANCAR</div>
-        <label>Kas (Rp) — saldo kas & bank lama tetap di sini<input type="number" id="openingCash" min="0" step="1" value="0" /></label>
-        <label>Bank / rekening usaha (Rp)<input type="number" id="openingBank" min="0" step="1" value="0" /></label>
-        <label>Investasi lancar yang mudah dicairkan (Rp)<input type="number" id="openingShortInvestment" min="0" step="1" value="0" /></label>
-        <label>Piutang usaha (Rp)<input type="number" id="openingAR" min="0" step="1" value="0" /></label>
-        <label>Piutang lain-lain jangka pendek (Rp)<input type="number" id="openingOtherAR" min="0" step="1" value="0" /></label>
-        <label>Persediaan (Rp)<input type="number" id="openingInventory" min="0" step="1" value="0" /></label>
-        <label>Beban dibayar di muka (Rp)<input type="number" id="openingPrepaid" min="0" step="1" value="0" /></label>
+        <label>Uang tunai usaha (Kas) (Rp)<input type="number" id="openingCash" min="0" step="1" value="0" /></label>
+        <label>Uang di rekening / bank (Rp)<input type="number" id="openingBank" min="0" step="1" value="0" /></label>
+        <label>Tabungan investasi mudah dicairkan (Rp)<input type="number" id="openingShortInvestment" min="0" step="1" value="0" /></label>
+        <label>Uang yang belum dibayar pelanggan (Piutang) (Rp)<input type="number" id="openingAR" min="0" step="1" value="0" /></label>
+        <label>Uang lain yang akan diterima kembali (Rp)<input type="number" id="openingOtherAR" min="0" step="1" value="0" /></label>
+        <label>Nilai stok barang &amp; bahan jualan (Rp)<input type="number" id="openingInventory" min="0" step="1" value="0" /></label>
+        <label>Biaya untuk masa depan yang sudah dibayar (Rp)<input type="number" id="openingPrepaid" min="0" step="1" value="0" /></label>
         <div class="span-2" style="font-size:11px;color:#156a45;font-weight:800;border-bottom:1px solid #dcebe1;padding:8px 0 4px">ASET TIDAK LANCAR</div>
-        <label>Aset tetap (Rp)<input type="number" id="openingFixed" min="0" step="1" value="0" /></label>
-        <label>Akumulasi penyusutan (Rp)<input type="number" id="openingAccumDep" min="0" step="1" value="0" /></label>
+        <label>Harga beli peralatan / aset usaha (Rp)<input type="number" id="openingFixed" min="0" step="1" value="0" /></label>
+        <label>Total penyusutan nilai peralatan sampai sekarang (Rp)<input type="number" id="openingAccumDep" min="0" step="1" value="0" /></label>
         <div class="span-2" style="font-size:11px;color:#156a45;font-weight:800;border-bottom:1px solid #dcebe1;padding:8px 0 4px">LIABILITAS</div>
-        <label>Utang pemasok (Rp)<input type="number" id="openingAP" min="0" step="1" value="0" /></label>
-        <label>Utang beban / operasional (Rp)<input type="number" id="openingOtherPayables" min="0" step="1" value="0" /></label>
-        <label>Utang pajak penghasilan (Rp)<input type="number" id="openingTaxPayable" min="0" step="1" value="0" /></label>
-        <label>Pinjaman jangka pendek (Rp)<input type="number" id="openingShortLoan" min="0" step="1" value="0" /></label>
-        <label>Pinjaman jangka panjang (Rp)<input type="number" id="openingLongLoan" min="0" step="1" value="0" /></label>
+        <label>Tagihan belanja stok belum dibayar (Rp)<input type="number" id="openingAP" min="0" step="1" value="0" /></label>
+        <label>Tagihan biaya usaha belum dibayar (Rp)<input type="number" id="openingOtherPayables" min="0" step="1" value="0" /></label>
+        <label>Pajak penghasilan belum dibayar (Rp)<input type="number" id="openingTaxPayable" min="0" step="1" value="0" /></label>
+        <label>Sisa utang pinjaman jatuh tempo ≤ 1 tahun (Rp)<input type="number" id="openingShortLoan" min="0" step="1" value="0" /></label>
+        <label>Sisa utang pinjaman jatuh tempo &gt; 1 tahun (Rp)<input type="number" id="openingLongLoan" min="0" step="1" value="0" /></label>
       </div>
-      <div class="modal-info">Ekuitas awal dihitung otomatis dari aset dikurangi liabilitas agar persamaan akuntansi tetap seimbang.</div>
+      <div class="modal-info">Modal bersih awal dihitung otomatis dari seluruh harta usaha dikurangi utang. Bila uang di bank sudah masuk saldo kas lama, jangan masukkan dua kali.</div>
       <div class="modal-actions"><button type="button" class="btn btn-light" data-close="openingModal">Batal</button><button type="submit" class="btn btn-primary">Simpan saldo awal</button></div>
     </form>
   </dialog>
   <dialog class="modal recovery-dialog" id="userRecoveryModal">
     <form id="userRecoveryForm" autocomplete="off">
-      <div class="modal-header"><div><span class="eyebrow">AKUN & KEAMANAN</span><h2>Pulihkan kata sandi UMKM</h2><p>Minta kode pemulihan satu kali dari administrator Miwut. Buat sendiri kata sandi baru setelah menerima kode.</p></div><button class="close-button" type="button" data-close="userRecoveryModal" aria-label="Tutup">×</button></div>
+      <div class="modal-header"><div><span class="eyebrow">AKUN & KEAMANAN</span><h2>Pulihkan kata sandi UMKM</h2><p>Masukkan sandi sementara satu kali dari administrator Miwut, lalu buat kata sandi tetap yang hanya Anda ketahui.</p></div><button class="close-button" type="button" data-close="userRecoveryModal" aria-label="Tutup">×</button></div>
       <div class="form-stack recovery-fields">
         <label>Username UMKM<input id="recoveryUsername" type="text" autocomplete="username" minlength="3" maxlength="32" required></label>
-        <label>Kode pemulihan<input id="recoveryCode" type="password" autocomplete="one-time-code" maxlength="39" placeholder="MFIN-R-…" required></label>
+        <label>Sandi sementara<input id="recoveryCode" type="password" autocomplete="one-time-code" maxlength="39" placeholder="MFIN-R-…" required></label>
         <label>Kata sandi baru<input id="recoveryNewPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
         <label>Ulangi kata sandi baru<input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
         <small>Gunakan minimal 12 karakter dengan huruf dan angka. Kode berlaku 30 menit, hanya dapat digunakan sekali; admin tidak mengetahui sandi baru Anda.</small>
@@ -1056,15 +1089,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <div class="modal-actions"><button type="button" class="btn btn-light" data-close="userRecoveryModal">Batal</button><button type="submit" class="btn btn-primary">Simpan kata sandi baru</button></div>
     </form>
   </dialog>
+  <dialog class="modal recovery-dialog" id="directExistingLicenseModal">
+    <form id="directExistingLicenseForm">
+      <div class="modal-header"><div><span class="eyebrow">ADMINISTRATOR · LISENSI</span><h2>Aktifkan kode lisensi yang sudah dibuat</h2><p id="existingLicenseSummary"></p></div><button type="button" class="close-button" data-close="directExistingLicenseModal" aria-label="Tutup">×</button></div>
+      <div class="form-stack recovery-fields">
+        <label>Akun penerima<select id="existingLicenseUser" required></select></label>
+        <p class="helper-text">Pengguna langsung memiliki akses setelah aktivasi. Jika akun masih memiliki lisensi aktif, durasi ditambahkan setelah tanggal berakhirnya lisensi tersebut. Kode ini tidak dapat digunakan lagi.</p>
+        <div id="existingLicenseFeedback" class="login-feedback" role="alert" aria-live="polite"></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn btn-light" data-close="directExistingLicenseModal">Batal</button><button type="submit" class="btn btn-primary" id="confirmExistingActivation">Aktifkan sekarang</button></div>
+    </form>
+  </dialog>
   <dialog class="modal recovery-dialog" id="adminRecoveryModal">
     <form id="adminRecoveryForm" autocomplete="off">
-      <div class="modal-header"><div><span class="eyebrow">ADMINISTRATOR · KEAMANAN</span><h2>Buat kode pemulihan UMKM</h2><p id="adminRecoveryTarget"></p></div><button class="close-button" type="button" data-close="adminRecoveryModal" aria-label="Tutup">×</button></div>
+      <div class="modal-header"><div><span class="eyebrow">ADMINISTRATOR · KEAMANAN</span><h2>Buat sandi sementara UMKM</h2><p id="adminRecoveryTarget"></p></div><button class="close-button" type="button" data-close="adminRecoveryModal" aria-label="Tutup">×</button></div>
       <div class="form-stack recovery-fields">
-        <div id="adminRecoveryInput"><label>Konfirmasi kata sandi administrator<input id="adminRecoveryPassword" type="password" autocomplete="current-password" required></label><p class="helper-text">Pastikan identitas pemilik akun sudah diverifikasi. Kode baru menggantikan kode lama, berlaku 30 menit dan hanya bisa digunakan sekali. Sandi lama tidak ditampilkan.</p></div>
-        <div id="adminRecoveryCodeResult" class="hidden recovery-result"><b>Kode pemulihan · hanya ditampilkan sekali</b><output id="adminRecoveryCode"></output><small id="adminRecoveryExpires"></small><button type="button" id="copyRecoveryCode" class="btn btn-light btn-sm">Salin kode</button><p>Berikan secara pribadi hanya kepada pemilik akun yang sah. Pemilik memasukkannya pada menu lupa sandi UMKM dan menetapkan sandi sendiri. Jangan kirim ke grup atau simpan pada GitHub.</p></div>
+        <div id="adminRecoveryInput"><label>Konfirmasi kata sandi administrator<input id="adminRecoveryPassword" type="password" autocomplete="current-password" required></label><p class="helper-text">Pastikan identitas pemilik akun sudah diverifikasi. Sandi sementara baru menggantikan kode pemulihan sebelumnya. Berlaku 30 menit dan hanya dapat dipakai untuk mengatur sandi tetap. Sandi asli pengguna tidak ditampilkan.</p></div>
+        <div id="adminRecoveryCodeResult" class="hidden recovery-result"><b>Sandi sementara · hanya ditampilkan sekali</b><output id="adminRecoveryCode"></output><small id="adminRecoveryExpires"></small><button type="button" id="copyRecoveryCode" class="btn btn-light btn-sm">Salin sandi sementara</button><p>Berikan secara pribadi hanya kepada pemilik akun yang sah. Pemilik memasukkannya sebagai kata sandi pada halaman login UMKM, kemudian membuat sandi tetap sendiri. Jangan kirim ke grup atau simpan pada GitHub.</p></div>
         <div id="adminRecoveryFeedback" class="login-feedback" role="alert" aria-live="polite"></div>
       </div>
-      <div class="modal-actions"><button type="button" class="btn btn-light" data-close="adminRecoveryModal">Tutup</button><button type="submit" class="btn btn-primary" id="issueRecoveryCode">Buat kode pemulihan</button></div>
+      <div class="modal-actions"><button type="button" class="btn btn-light" data-close="adminRecoveryModal">Tutup</button><button type="submit" class="btn btn-primary" id="issueRecoveryCode">Buat sandi sementara</button></div>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1401,9 +1445,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       const workspaceKey=`mfin_offline_accounting_v1_user_${encodeURIComponent(String(u.username||'').toLowerCase())}`;
       const workspaceReady=!!localStorage.getItem(workspaceKey)||!!u.cloud;
       const license=loadIssuedLicenses().find(x=>String(x.activatedBy||x.assignedUsername||'').toLowerCase()===String(u.username||'').toLowerCase()&&x.status!=='revoked');
-      const licenseLabel=license?(license.status==='active'&&Number(license.expiresAt)>Date.now()?'Lisensi aktif':license.status==='active'?'Lisensi kedaluwarsa':'Kode diterbitkan'):'Belum ada lisensi';
+      const licenseLabel=u.license&&Number(u.license.expiresAt)>Date.now()?u.license.plan+' · aktif sampai '+displayDate(u.license.expiresAt):license?(license.status==='active'&&Number(license.expiresAt)>Date.now()?'Lisensi aktif sampai '+displayDate(license.expiresAt):license.status==='active'?'Lisensi kedaluwarsa':'Kode diterbitkan'):'Belum ada lisensi';
       const statusLabel=u.status==='approved'?'DISETUJUI':u.status==='rejected'?'DITOLAK':'MENUNGGU';
-      return `<tr><td data-label="Profil usaha"><b>${escapeHtml(u.businessName||'-')}</b><small>${escapeHtml(u.businessType||'Jenis usaha belum diisi')} · ${escapeHtml(u.ownerName||'-')}</small><small>${escapeHtml([u.city,u.address].filter(Boolean).join(' · ')||'Lokasi belum diisi')}</small><span class="account-db-id">ID: ${escapeHtml(String(u.id||'').slice(0,14))}</span></td><td data-label="Akun & kontak"><b>@${escapeHtml(u.username||'')}</b><small>${escapeHtml(u.email||'')}</small><small>${escapeHtml(u.phone||'Nomor kontak belum diisi')}</small></td><td data-label="Tanggal daftar">${u.createdAt?new Date(u.createdAt).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-'}<small>${u.createdAt?new Date(u.createdAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):''}</small></td><td data-label="Status akun"><span class="account-db-status ${u.status}">${statusLabel}</span></td><td data-label="Ruang kerja M-Finance SmartBook"><span class="workspace-state ${workspaceReady?'ready':''}"><i></i>${workspaceReady?'Terhubung':'Belum dibuat'}</span><small>${escapeHtml(u.workspaceId||'Workspace M-Finance SmartBook')}</small><small>${escapeHtml(licenseLabel)}</small></td><td data-label="Tindakan"><div class="account-db-actions"><button class="btn btn-light btn-sm" data-user-action="details" data-user-id="${escapeHtml(u.id)}">Detail</button>${u.status!=='approved'?`<button class="btn btn-primary btn-sm" data-user-action="approve" data-user-id="${escapeHtml(u.id)}">Setujui</button>`:''}${u.status!=='rejected'?`<button class="btn btn-light btn-sm" data-user-action="reject" data-user-id="${escapeHtml(u.id)}">Tolak</button>`:''}${u.status==='approved'?`<button class="btn btn-light btn-sm" data-user-action="reset-password" data-user-id="${escapeHtml(u.id)}">Pulihkan sandi</button>`:''}<button class="btn btn-danger-outline btn-sm" data-user-action="delete" data-user-id="${escapeHtml(u.id)}">Hapus</button></div></td></tr>`;
+      return `<tr><td data-label="Profil usaha"><b>${escapeHtml(u.businessName||'-')}</b><small>${escapeHtml(u.businessType||'Jenis usaha belum diisi')} · ${escapeHtml(u.ownerName||'-')}</small><small>${escapeHtml([u.city,u.address].filter(Boolean).join(' · ')||'Lokasi belum diisi')}</small><span class="account-db-id">ID: ${escapeHtml(String(u.id||'').slice(0,14))}</span></td><td data-label="Akun & kontak"><b>@${escapeHtml(u.username||'')}</b><small>${escapeHtml(u.email||'')}</small><small>${escapeHtml(u.phone||'Nomor kontak belum diisi')}</small><small class="protected-password-label">Sandi tetap terlindungi</small></td><td data-label="Tanggal daftar">${u.createdAt?new Date(u.createdAt).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-'}<small>${u.createdAt?new Date(u.createdAt).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):''}</small></td><td data-label="Status akun"><span class="account-db-status ${u.status}">${statusLabel}</span></td><td data-label="Ruang kerja M-Finance SmartBook"><span class="workspace-state ${workspaceReady?'ready':''}"><i></i>${workspaceReady?'Terhubung':'Belum dibuat'}</span><small>${escapeHtml(u.workspaceId||'Workspace M-Finance SmartBook')}</small><small>${escapeHtml(licenseLabel)}</small></td><td data-label="Tindakan"><div class="account-db-actions"><button class="btn btn-light btn-sm" data-user-action="details" data-user-id="${escapeHtml(u.id)}">Detail</button>${u.status!=='approved'?`<button class="btn btn-primary btn-sm" data-user-action="approve" data-user-id="${escapeHtml(u.id)}">Setujui</button>`:''}${u.status!=='rejected'?`<button class="btn btn-light btn-sm" data-user-action="reject" data-user-id="${escapeHtml(u.id)}">Tolak</button>`:''}${u.status==='approved'?`<button class="btn btn-light btn-sm" data-user-action="reset-password" data-user-id="${escapeHtml(u.id)}">Buat sandi sementara</button><button class="btn btn-primary btn-sm" data-user-action="activate-direct" data-user-id="${escapeHtml(u.id)}">${u.license&&Number(u.license.expiresAt)>Date.now()?'Perpanjang lisensi':'Aktifkan lisensi'}</button>`:''}<button class="btn btn-danger-outline btn-sm" data-user-action="delete" data-user-id="${escapeHtml(u.id)}">Hapus</button></div></td></tr>`;
     }).join('')}</tbody></table>`;
   }
   function showRegisteredUserDetails(user){
@@ -1412,7 +1456,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     const workspaceRaw=localStorage.getItem(workspaceKey);
     let workspace=user.cloud?{cloud:true}:null;try{if(!user.cloud)workspace=workspaceRaw?JSON.parse(workspaceRaw):null;}catch(e){}
     const license=loadIssuedLicenses().find(x=>String(x.activatedBy||x.assignedUsername||'').toLowerCase()===String(user.username||'').toLowerCase());
-    const licenseText=!license?'Belum diterbitkan':license.status==='revoked'?'Dicabut':license.status==='active'&&Number(license.expiresAt)>Date.now()?`Aktif sampai ${displayDate(license.expiresAt)}`:license.status==='active'?'Kedaluwarsa':'Menunggu aktivasi';
+    const licenseText=user.license&&Number(user.license.expiresAt)>Date.now()?user.license.plan+' · aktif sampai '+displayDate(user.license.expiresAt):!license?'Belum diterbitkan':license.status==='revoked'?'Dicabut':license.status==='active'&&Number(license.expiresAt)>Date.now()?`Aktif sampai ${displayDate(license.expiresAt)}`:license.status==='active'?'Kedaluwarsa':'Menunggu aktivasi';
     const fields=[['Nama usaha',user.businessName],['Jenis usaha',user.businessType],['Pemilik',user.ownerName],['Username',`@${user.username}`],['Kata sandi','Terlindungi · gunakan Pulihkan sandi'],['Email',user.email],['No. WhatsApp',user.phone],['Kota / Kabupaten',user.city],['Alamat usaha',user.address],['NIB',user.nib],['ID akun',user.id],['Tanggal pendaftaran',user.createdAt?new Date(user.createdAt).toLocaleString('id-ID'):'-'],['Status akun',user.status==='approved'?'Disetujui':user.status==='rejected'?'Ditolak':'Menunggu persetujuan'],['ID ruang kerja',user.workspaceId||'-'],['Status ruang kerja',workspace?'Terhubung dengan M-Finance SmartBook':'Belum dibuat'],['Status lisensi',licenseText]];
     $('accountDetailContent').innerHTML=`<div class="account-detail-banner"><span class="account-detail-avatar">${escapeHtml((user.businessName||'U').trim().charAt(0).toUpperCase())}</span><div><b>${escapeHtml(user.businessName||'Usaha UMKM')}</b><small>${escapeHtml(user.businessType||'Jenis usaha belum diisi')} · @${escapeHtml(user.username||'')}</small></div><span class="account-db-status ${user.status}">${user.status==='approved'?'DISETUJUI':user.status==='rejected'?'DITOLAK':'MENUNGGU'}</span></div><div class="account-detail-grid">${fields.map(([label,value])=>`<div class="account-detail-field"><small>${escapeHtml(label)}</small><b>${escapeHtml(value||'-')}</b></div>`).join('')}</div><div class="account-detail-foot"><b>Integrasi M-Finance SmartBook</b><p>Setiap akun memiliki ruang kerja keuangan terpisah. Transaksi, jurnal, laporan, dan analisis akan disimpan pada ruang kerja dengan ID akun ini saat pemilik masuk menggunakan username-nya.</p></div>`;
     const dialog=$('accountDetailModal');if(dialog&&!dialog.open)dialog.showModal();
@@ -1460,7 +1504,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       const expired=item.status==='active'&&Number(item.expiresAt)<=Date.now();
       const status= item.status==='revoked'?'Dicabut':expired?'Kedaluwarsa':item.status==='active'?'Aktif':'Belum digunakan';
       const cls=item.status==='revoked'?'revoked':expired?'expired':item.status==='active'?'active':'';
-      return `<tr><td><code>${escapeHtml(item.code)}</code><small style="display:block;color:#849087;margin-top:4px">${item.createdAt?new Date(item.createdAt).toLocaleString('id-ID'):'-'}</small></td><td><b>${escapeHtml(item.plan)}</b><small style="display:block;color:#849087">${Number(item.days)} hari</small></td><td>${escapeHtml(item.assignedUsername||'Belum diikat')}</td><td><span class="admin-issued-status ${cls}">${status}</span></td><td>${item.expiresAt?displayDate(item.expiresAt):'Mulai saat aktivasi'}</td><td><div class="admin-issued-actions"><button type="button" class="btn btn-light btn-sm" data-issued-action="copy" data-issued-id="${escapeHtml(item.id)}">Salin</button>${item.status!=='revoked'?`<button type="button" class="btn btn-danger-outline btn-sm" data-issued-action="revoke" data-issued-id="${escapeHtml(item.id)}">Cabut</button>`:''}</div></td></tr>`;
+      return `<tr><td><code>${escapeHtml(item.code)}</code><small style="display:block;color:#849087;margin-top:4px">${item.createdAt?new Date(item.createdAt).toLocaleString('id-ID'):'-'}</small></td><td><b>${escapeHtml(item.plan)}</b><small style="display:block;color:#849087">${Number(item.days)} hari</small></td><td>${escapeHtml(item.assignedUsername||'Belum diikat')}</td><td><span class="admin-issued-status ${cls}">${status}</span></td><td>${item.expiresAt?displayDate(item.expiresAt):'Mulai saat aktivasi'}</td><td><div class="admin-issued-actions"><button type="button" class="btn btn-light btn-sm" data-issued-action="copy" data-issued-id="${escapeHtml(item.id)}">Salin</button>${item.status==='unused'?`<button type="button" class="btn btn-primary btn-sm" data-issued-action="activate" data-issued-id="${escapeHtml(item.id)}">Aktifkan</button>`:''}${item.status!=='revoked'?`<button type="button" class="btn btn-danger-outline btn-sm" data-issued-action="revoke" data-issued-id="${escapeHtml(item.id)}">Cabut</button>`:''}</div></td></tr>`;
     }).join('')}</tbody></table>`;
   }
   function handleAdminLicenseSubmit(e){
@@ -1564,6 +1608,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     'PENCATATAN HARIAN':'DAILY BOOKKEEPING', 'Masukkan transaksi satu kali. Sistem akan membuat jurnal berpasangan secara otomatis.':'Enter each transaction once. The system automatically creates the corresponding double-entry journal.', '＋ Tambah transaksi':'＋ Add transaction',
     'Cari deskripsi atau kategori...':'Search description or category...', 'Semua jenis':'All types', 'Pemasukan':'Income', 'Pengeluaran':'Expense', 'Modal & pembiayaan':'Capital & financing', '↓ Ekspor CSV':'↓ Export CSV', 'Metode':'Method', 'Aksi':'Actions', '0 transaksi':'0 transactions',
     'DOUBLE-ENTRY BOOKKEEPING':'DOUBLE-ENTRY BOOKKEEPING', 'Jejak debit dan kredit yang dibentuk dari transaksi tersimpan.':'Debit and credit entries generated from saved transactions.', '↗ Cetak jurnal':'↗ Print journal', 'Daftar jurnal':'Journal list', 'Setiap transaksi menghasilkan total debit dan kredit yang seimbang.':'Every transaction produces balanced total debits and credits.', 'No. referensi':'Reference no.', 'Akun':'Account', 'Keterangan':'Details', 'Debit':'Debit', 'Kredit':'Credit', 'Belum ada jurnal.':'No journal entries yet.',
+    '↓ PDF 4 laporan':'↓ PDF - 4 statements','↓ PDF laporan ini':'↓ PDF - current statement','↓ CSV cadangan (4 laporan)':'↓ Backup CSV (4 statements)','Apa yang terjadi di usaha Anda?':'What happened in your business?','Catat sebagai':'Record as','Jumlah transaksi (Rp)':'Transaction amount (IDR)',
     'FINANCIAL STATEMENTS':'FINANCIAL STATEMENTS', 'Empat laporan terintegrasi untuk dicetak, disimpan sebagai PDF, atau diunduh ke Excel.':'Four integrated statements for printing, PDF, or Excel download.', '↓ Excel 4 Laporan':'↓ Excel - 4 statements', '↓ Excel laporan ini':'↓ Excel - this statement', '▣ Cetak / PDF':'▣ Print / PDF', '▣ Cetak Paket 4 Laporan':'▣ Print 4-Statement Package', 'Laba Rugi':'Income Statement', 'Neraca':'Balance Sheet', 'Arus Kas':'Cash Flow', 'Perubahan Ekuitas':'Changes in Equity', 'Laporan Laba Rugi':'Income Statement', 'Periode berjalan':'Current period', 'Terintegrasi otomatis':'Automatically integrated',
     'Dasar data analisis · akun keuangan':'Analysis inputs · ledger accounts','Atur saldo awal':'Set opening balances','＋ Transaksi':'＋ Transaction','Akun / dasar perhitungan':'Account / calculation input','Awal':'Opening','Akhir':'Closing','Rata-rata / periode':'Average / period','BUSINESS PERFORMANCE':'BUSINESS PERFORMANCE', 'Analisis Kinerja Usaha':'Business Performance Analysis', 'Evaluasi likuiditas, solvabilitas, profitabilitas, dan aktivitas usaha.':'Evaluate business liquidity, solvency, profitability, and activity.', 'Rasio keuangan':'Financial ratios', 'Analisis berbasis laporan keuangan':'Financial-statement-based analysis', 'Ringkasan interpretasi':'Interpretation summary', 'Catatan otomatis berdasarkan indikator yang tersedia.':'Automatic notes based on available indicators.',
     'COST OF CAPITAL':'COST OF CAPITAL', '06 · Weighted Average Cost of Capital (WACC)':'06 · Weighted Average Cost of Capital (WACC)', 'Estimasi biaya modal rata-rata tertimbang berdasarkan struktur pendanaan usaha.':'Estimate the weighted average cost of capital based on the business funding structure.', 'Biaya modal':'Cost of capital', 'Parameter perhitungan':'Calculation parameters', 'Masukkan estimasi tingkat biaya modal tahunan usaha.':'Enter the estimated annual cost of capital for the business.', 'Biaya modal sendiri (Ke), % per tahun':'Cost of equity (Ke), % per year', 'Biaya utang sebelum pajak (Kd), % per tahun':'Pre-tax cost of debt (Kd), % per year', 'Tarif pajak efektif (T), %':'Effective tax rate (T), %', 'Hitung & simpan WACC':'Calculate & save WACC', 'ESTIMASI WACC':'ESTIMATED WACC', 'Belum dihitung':'Not calculated yet', 'Lengkapi parameter biaya modal untuk menghitung WACC.':'Complete the cost-of-capital parameters to calculate WACC.',
@@ -1779,7 +1824,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   const fmtDate = (d) => d ? new Date(`${d}T00:00:00`).toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' }) : '-';
   const blankState = () => ({ business: { name: 'Usaha Saya', type: 'Perdagangan', ownerName:'', preparedBy:'', address:'', city:'', phone:'', email:'', nib:'', npwp:'' }, opening: null, transactions: [], analysisSettings: { costEquity: 0, costDebt: 0, taxRate: 0 } });
   // Transaction type controls which categories may be recorded. Existing expense account keys stay unchanged.
-  const CATEGORY_CATALOG = Object.freeze({"sale":[["Penjualan","Penjualan"],["Penjualan makanan & minuman","Penjualan makanan & minuman"],["Penjualan barang dagang","Penjualan barang dagang"],["Penjualan jasa","Penjualan jasa"],["Penjualan kerajinan","Penjualan kerajinan"],["Penjualan produk digital","Penjualan produk digital"],["Penjualan lainnya","Penjualan lainnya"]],"otherIncome":[["Pendapatan lain-lain","Pendapatan lain-lain"],["Komisi","Pendapatan komisi"],["Pendapatan bunga","Pendapatan bunga"],["Pendapatan sewa","Pendapatan sewa"],["Pendapatan bonus","Pendapatan bonus"]],"inventory":[["Persediaan","Persediaan"],["Barang dagang","Barang dagang"],["Bahan baku","Bahan baku"],["Bahan kemasan","Bahan kemasan"],["Persediaan lainnya","Persediaan lainnya"]],"receivable":[["Pelunasan piutang","Pelunasan piutang pelanggan"]],"supplier":[["Utang usaha","Pembayaran utang pemasok"]],"expense":[["Gaji","Gaji & upah"],["Sewa","Sewa tempat"],["Utilitas","Listrik, air & internet"],["Transportasi","Transportasi"],["Pemasaran","Pemasaran"],["Administrasi","Administrasi"],["Pajak","Pajak & retribusi"],["Perlengkapan","Perlengkapan usaha"],["Pemeliharaan","Perawatan & pemeliharaan"],["Kemasan","Kemasan habis pakai"],["Biaya transaksi","Biaya transaksi & layanan"],["Lainnya","Beban lainnya"]],"capital":[["Modal pemilik","Setoran modal pemilik"]],"withdrawal":[["Prive","Prive / penarikan pemilik"]],"loanReceived":[["Pinjaman","Penerimaan pinjaman"]],"loanPayment":[["Pembayaran pokok pinjaman","Pembayaran pokok pinjaman"]],"asset":[["Aset tetap","Aset tetap"],["Peralatan","Peralatan usaha"],["Kendaraan","Kendaraan"],["Mesin","Mesin"],["Bangunan","Bangunan"],["Aset tetap lainnya","Aset tetap lainnya"]],"depreciation":[["Penyusutan aset","Penyusutan aset"]]});
+  const CATEGORY_CATALOG = Object.freeze({"sale":[["Penjualan","Jualan umum","Penjualan"],["Penjualan makanan & minuman","Makanan & minuman","Penjualan makanan & minuman"],["Penjualan barang dagang","Barang dagangan","Penjualan barang dagang"],["Penjualan jasa","Jasa / layanan","Penjualan jasa"],["Penjualan kerajinan","Kerajinan","Penjualan kerajinan"],["Penjualan produk digital","Produk digital","Penjualan produk digital"],["Penjualan lainnya","Jualan lainnya","Penjualan lainnya"]],"otherIncome":[["Pendapatan lain-lain","Pendapatan lain di luar jualan","Pendapatan lain-lain"],["Komisi","Pendapatan komisi"],["Pendapatan bunga","Pendapatan bunga"],["Pendapatan sewa","Pendapatan sewa"],["Pendapatan bonus","Pendapatan bonus"]],"inventory":[["Persediaan","Stok barang / bahan jualan","Persediaan"],["Barang dagang","Barang untuk dijual lagi","Barang dagang"],["Bahan baku","Bahan untuk membuat produk","Bahan baku"],["Bahan kemasan","Kemasan produk (bagian stok)","Bahan kemasan"],["Persediaan lainnya","Stok lainnya","Persediaan lainnya"]],"receivable":[["Pelunasan piutang","Pelanggan membayar tagihan","Pelunasan piutang pelanggan"]],"supplier":[["Utang usaha","Bayar tagihan belanja stok","Pembayaran utang pemasok"]],"expense":[["Gaji","Gaji & upah pegawai","Gaji & upah"],["Sewa","Sewa tempat / kios","Sewa tempat"],["Utilitas","Listrik, air, internet","Listrik, air & internet"],["Transportasi","Ongkos kirim & transportasi","Transportasi"],["Pemasaran","Promosi & iklan","Pemasaran"],["Administrasi","ATK & administrasi","Administrasi"],["Pajak","Pajak usaha selain PPh / retribusi","Pajak & retribusi"],["Perlengkapan","Alat kecil / perlengkapan habis pakai","Perlengkapan usaha"],["Pemeliharaan","Servis & perawatan alat","Perawatan & pemeliharaan"],["Kemasan","Kemasan habis pakai (biaya usaha)","Kemasan habis pakai"],["Biaya transaksi","Biaya admin bank / QRIS","Biaya transaksi & layanan"],["Lainnya","Biaya usaha lainnya","Beban lainnya"]],"capital":[["Modal pemilik","Setoran modal pemilik"]],"withdrawal":[["Prive","Ambil uang untuk pribadi","Prive / penarikan pemilik"]],"loanReceived":[["Pinjaman","Penerimaan pinjaman"]],"loanPayment":[["Pembayaran pokok pinjaman","Pembayaran pokok pinjaman"]],"asset":[["Aset tetap","Peralatan / aset usaha umum","Aset tetap"],["Peralatan","Etalase, meja, blender, alat usaha","Peralatan usaha"],["Kendaraan","Kendaraan usaha","Kendaraan"],["Mesin","Mesin produksi","Mesin"],["Bangunan","Bangunan usaha","Bangunan"],["Aset tetap lainnya","Aset usaha lainnya","Aset tetap lainnya"]],"depreciation":[["Penyusutan aset","Penurunan nilai peralatan","Penyusutan aset"]]});
   const CATEGORY_GROUP_BY_TYPE = Object.freeze({"sale_cash":"sale","sale_credit":"sale","other_income_cash":"otherIncome","purchase_inventory_cash":"inventory","purchase_inventory_credit":"inventory","collect_receivable":"receivable","pay_supplier":"supplier","expense_cash":"expense","expense_credit":"expense","capital":"capital","withdrawal":"withdrawal","loan_received":"loanReceived","loan_payment":"loanPayment","asset_purchase":"asset","depreciation":"depreciation"});
   const EXTRA_TX=Object.freeze({"return_cash":{"label":"Retur penjualan tunai","category":"Retur penjualan","group":"income"},"return_credit":{"label":"Retur penjualan kredit","category":"Retur penjualan","group":"income"},"other_ar_advance":{"label":"Pemberian piutang / uang muka operasional","category":"Piutang lain-lain","group":"other"},"other_ar_collect":{"label":"Pelunasan piutang lain-lain","category":"Piutang lain-lain","group":"other"},"prepaid_purchase":{"label":"Pembayaran beban di muka","category":"Beban dibayar di muka","group":"other"},"prepaid_recognize":{"label":"Pengakuan beban dibayar di muka","category":"Beban operasional","group":"expense"},"investment_buy":{"label":"Pembelian investasi lancar","category":"Investasi lancar","group":"other"},"investment_redeem":{"label":"Pencairan investasi lancar (nilai tercatat)","category":"Investasi lancar","group":"other"},"pay_expense_payable":{"label":"Pelunasan utang beban operasional","category":"Utang beban","group":"other"},"interest_cash":{"label":"Pembayaran bunga pinjaman tanpa pokok","category":"Beban bunga","group":"expense"},"tax_expense_cash":{"label":"Beban PPh dibayar tunai/bank","category":"Pajak penghasilan","group":"expense"},"tax_expense_credit":{"label":"Pengakuan beban PPh terutang","category":"Pajak penghasilan","group":"expense"},"pay_tax":{"label":"Pelunasan utang PPh","category":"Utang pajak penghasilan","group":"other"}});
   function categoryOptions(type){
@@ -1795,7 +1840,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     const options=categoryOptions(type);
     if(!options.length)return raw;
     // Also accept the user-facing label in restored/imported backups.
-    const match=options.find(([value,label])=>[value,label].some(x=>x.toLowerCase()===raw.toLowerCase()));
+    const match=options.find(option=>option.some(x=>x.toLowerCase()===raw.toLowerCase()));
     return match?match[0]:defaultCategory(type);
   }
   function categoryLabel(type,category){
@@ -1851,10 +1896,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     return { from: $('fromDate').value || monthStart, to: $('toDate').value || isoToday };
   }
   function inPeriod(tx, from, to) { return tx.date >= from && tx.date <= to; }
-  function txLabel(type) {
-    if(Object.hasOwn(EXTRA_TX,type))return EXTRA_TX[type].label;
-    return ({ sale_cash:'Penjualan tunai', sale_credit:'Penjualan kredit', other_income_cash:'Pendapatan lain-lain', purchase_inventory_cash:'Pembelian persediaan', purchase_inventory_credit:'Pembelian persediaan kredit', collect_receivable:'Pelunasan piutang', pay_supplier:'Pembayaran utang pemasok', expense_cash:'Beban operasional', expense_credit:'Beban operasional kredit', capital:'Setoran modal', withdrawal:'Prive / penarikan', loan_received:'Penerimaan pinjaman', loan_payment:'Pembayaran pinjaman', asset_purchase:'Pembelian aset tetap', depreciation:'Penyusutan aset' })[type] || type;
-  }
+  const SIMPLE_TX_NAMES=Object.freeze({"sale_cash": "Jualan - langsung dibayar", "sale_credit": "Jualan - pelanggan belum bayar", "collect_receivable": "Terima pembayaran pelanggan", "other_income_cash": "Pendapatan lain di luar jualan", "return_cash": "Kembalikan uang pelanggan (retur)", "return_credit": "Batalkan tagihan pelanggan (retur)", "purchase_inventory_cash": "Beli stok / bahan jualan - langsung bayar", "purchase_inventory_credit": "Beli stok / bahan jualan - belum bayar", "pay_supplier": "Bayar utang belanja stok", "expense_cash": "Bayar biaya usaha sehari-hari", "expense_credit": "Catat biaya usaha yang belum dibayar", "pay_expense_payable": "Bayar tagihan biaya usaha", "prepaid_purchase": "Bayar sewa / biaya untuk masa depan", "prepaid_recognize": "Pakai bagian biaya yang dibayar di muka", "capital": "Tambah modal dari pemilik", "withdrawal": "Ambil uang usaha untuk pribadi", "loan_received": "Terima uang pinjaman", "loan_payment": "Bayar cicilan pinjaman", "interest_cash": "Bayar bunga pinjaman saja", "asset_purchase": "Beli peralatan / aset usaha", "depreciation": "Catat berkurangnya nilai peralatan", "tax_expense_cash": "Bayar pajak penghasilan usaha", "tax_expense_credit": "Catat pajak yang belum dibayar", "pay_tax": "Bayar utang pajak yang sudah dicatat", "other_ar_advance": "Berikan uang muka / pinjaman lain", "other_ar_collect": "Terima kembali uang muka / pinjaman lain", "investment_buy": "Tempatkan uang pada investasi jangka pendek", "investment_redeem": "Cairkan investasi jangka pendek"});
+  const SIMPLE_TX_HINTS=Object.freeze({"sale_cash": "Untuk penjualan makanan, barang atau jasa yang langsung dibayar, termasuk QRIS dan transfer.", "sale_credit": "Catat penjualan yang belum dibayar pelanggan. Saat uang diterima, gunakan Terima pembayaran pelanggan, bukan penjualan baru.", "collect_receivable": "Pelanggan membayar tagihan sebelumnya. Tidak menambah penjualan lagi.", "other_income_cash": "Contoh komisi, bunga tabungan, atau pendapatan sewa. Jangan masukkan pinjaman atau modal di sini.", "return_cash": "Gunakan untuk pembatalan atau pengembalian jualan yang sudah dibayar. Isi modal barang yang benar-benar kembali ke stok.", "return_credit": "Mengurangi penjualan dan tagihan pelanggan yang belum dibayar. Isi modal barang yang kembali ke stok.", "purchase_inventory_cash": "Contoh beli bahan minuman, bahan baku, atau barang untuk dijual. Stok baru menjadi biaya saat terjual.", "purchase_inventory_credit": "Barang sudah diterima tetapi pembayaran ke pemasok belum dilakukan.", "pay_supplier": "Membayar tagihan pemasok dari pembelian stok sebelumnya. Tidak menambah biaya atau stok lagi.", "expense_cash": "Contoh listrik, air, gaji, ongkir, atau sewa yang sudah menjadi biaya periode ini.", "expense_credit": "Contoh tagihan listrik atau gaji yang sudah menjadi biaya, tetapi belum dibayarkan.", "pay_expense_payable": "Membayar tagihan biaya yang sudah pernah dicatat, tanpa mencatat biaya dua kali.", "prepaid_purchase": "Misalnya sewa 12 bulan dibayar sekarang. Catat sebagai biaya dibayar di muka, bukan biaya seluruhnya sekarang.", "prepaid_recognize": "Contoh satu bulan sewa yang sudah dinikmati. Isi biaya bulan ini saja; tidak ada uang keluar lagi.", "capital": "Uang milik pemilik dimasukkan ke usaha. Bukan pendapatan penjualan.", "withdrawal": "Penarikan uang oleh pemilik (prive). Bukan biaya operasional.", "loan_received": "Catat uang pinjaman yang diterima. Bukan pendapatan jualan.", "loan_payment": "Isi pokok cicilan pada nominal dan bunga pada kotak bunga terpisah.", "interest_cash": "Untuk pembayaran bunga tanpa pelunasan pokok pinjaman.", "asset_purchase": "Contoh etalase, blender, mesin, meja atau kendaraan untuk usaha. Bukan pembelian stok jualan.", "depreciation": "Isi biaya penyusutan periode ini. Tidak ada uang keluar pada transaksi ini.", "tax_expense_cash": "Jika pajak belum pernah dicatat sebagai utang, catat biaya pajak dan pembayaran sekaligus.", "tax_expense_credit": "Pajak penghasilan sudah menjadi biaya tetapi belum dibayar.", "pay_tax": "Melunasi utang pajak penghasilan sebelumnya, agar biaya tidak dihitung dua kali.", "other_ar_advance": "Uang keluar yang masih akan diterima kembali. Bukan biaya usaha.", "other_ar_collect": "Menerima kembali piutang lain. Bukan pendapatan.", "investment_buy": "Catat dana yang dipindahkan dari kas/bank ke investasi lancar.", "investment_redeem": "Isi nilai tercatat investasi yang dicairkan. Keuntungan dicatat terpisah sebagai pendapatan lain."});
+  function txLabel(type){return Object.hasOwn(SIMPLE_TX_NAMES,type)?SIMPLE_TX_NAMES[type]:String(type||'Jenis transaksi tidak dikenal');}
   function txGroup(type) {
     if(Object.hasOwn(EXTRA_TX,type))return EXTRA_TX[type].group;
     if (['sale_cash','sale_credit','other_income_cash'].includes(type)) return 'income';
@@ -2033,7 +2077,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     $('monthlyChart').innerHTML=labels.map(x=>`<div class="chart-group"><div class="chart-bar" style="height:${Math.max(2,x.rev/max*82)}%"><span class="chart-value">${x.rev?shortMoney(x.rev):''}</span></div><div class="chart-bar expense" style="height:${Math.max(2,x.exp/max*82)}%"><span class="chart-value">${x.exp?shortMoney(x.exp):''}</span></div><span class="chart-label">${x.label}</span></div>`).join('');
   }
   function shortMoney(n){if(n>=1000000)return `${(n/1000000).toFixed(1)}jt`;if(n>=1000)return `${Math.round(n/1000)}rb`;return String(n);}
-  function transactionRow(t,compact=false){const group=txGroup(t.type);const pill=group==='income'?'type-income':group==='expense'?'type-expense':'type-other';const sign=['sale_cash','sale_credit','other_income_cash','capital','loan_received','collect_receivable','other_ar_collect','investment_redeem'].includes(t.type)?'+':(['withdrawal','expense_cash','expense_credit','purchase_inventory_cash','pay_supplier','loan_payment','asset_purchase','return_cash','return_credit','other_ar_advance','prepaid_purchase','investment_buy','pay_expense_payable','interest_cash','tax_expense_cash','tax_expense_credit','pay_tax'].includes(t.type)?'-':'');const amount=number(t.amount);return `<tr><td>${fmtDate(t.date)}</td><td><b>${escapeHtml(t.description)}</b>${t.notes?`<small style="display:block;color:#a0aaa4;margin-top:3px">${escapeHtml(t.notes)}</small>`:''}</td><td>${escapeHtml(categoryLabel(t.type,t.category))}</td><td><span class="type-pill ${pill}">${txLabel(t.type)}</span></td>${compact?'':`<td>${escapeHtml(t.method||'-')}</td>`}<td class="align-right ${sign==='+'?'amount-positive':sign==='-'?'amount-negative':''}">${sign}${rupiah(amount)}</td>${compact?'<td></td>':`<td><div class="row-actions"><button class="mini-action" data-edit="${t.id}">Edit</button><button class="mini-action delete" data-delete="${t.id}">Hapus</button></div></td>`}</tr>`;}
+  function transactionRow(t,compact=false){const group=txGroup(t.type);const pill=group==='income'?'type-income':group==='expense'?'type-expense':'type-other';const sign=['sale_cash','sale_credit','other_income_cash','capital','loan_received','collect_receivable','other_ar_collect','investment_redeem'].includes(t.type)?'+':(['withdrawal','expense_cash','expense_credit','purchase_inventory_cash','pay_supplier','loan_payment','asset_purchase','return_cash','return_credit','other_ar_advance','prepaid_purchase','investment_buy','pay_expense_payable','interest_cash','tax_expense_cash','tax_expense_credit','pay_tax'].includes(t.type)?'-':'');const amount=number(t.amount);return `<tr><td>${fmtDate(t.date)}</td><td><b>${escapeHtml(t.description)}</b>${t.notes?`<small style="display:block;color:#a0aaa4;margin-top:3px">${escapeHtml(t.notes)}</small>`:''}</td><td>${escapeHtml(categoryLabel(t.type,t.category))}</td><td><span class="type-pill ${pill}">${escapeHtml(txLabel(t.type))}</span></td>${compact?'':`<td>${escapeHtml(t.method||'-')}</td>`}<td class="align-right ${sign==='+'?'amount-positive':sign==='-'?'amount-negative':''}">${sign}${rupiah(amount)}</td>${compact?'<td></td>':`<td><div class="row-actions"><button class="mini-action" data-edit="${escapeHtml(t.id)}">Edit</button><button class="mini-action delete" data-delete="${escapeHtml(t.id)}">Hapus</button></div></td>`}</tr>`;}
   function renderTransactions(){
     const q=($('transactionSearch').value||'').toLowerCase();const type=$('transactionTypeFilter').value;
     const all=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
@@ -2042,14 +2086,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     $('transactionFooter').textContent=`Menampilkan ${list.length} dari ${all.length} transaksi`;
     const p=periodData();$('transactionSummary').innerHTML=[['Pemasukan',p.income+p.otherIncome],['Pengeluaran & HPP',p.cogs+p.expenses+p.interest+p.depreciation+p.tax],['Laba / rugi',p.profit]].map(x=>`<div class="summary-tile"><span>${x[0]}</span><b class="${x[1]<0?'negative-text':''}">${rupiah(x[1])}</b></div>`).join('');
   }
+  const SIMPLE_ACCOUNT_NAMES=Object.freeze({'Kas':'Uang tunai','Bank':'Uang di rekening','Piutang Usaha':'Tagihan pelanggan','Piutang usaha':'Tagihan pelanggan','Piutang Lain-lain':'Uang yang akan diterima kembali','Piutang lain-lain':'Uang yang akan diterima kembali','Persediaan':'Stok barang / bahan','Persediaan barang':'Stok barang / bahan','Beban Dibayar di Muka':'Biaya masa depan yang sudah dibayar','Beban dibayar di muka':'Biaya masa depan yang sudah dibayar','Utang Usaha':'Tagihan belanja stok','Utang pemasok':'Tagihan belanja stok','Utang Beban Operasional':'Tagihan biaya usaha','Utang beban':'Tagihan biaya usaha','Utang Pajak Penghasilan':'Pajak belum dibayar','Utang pajak penghasilan':'Pajak belum dibayar','Aset Tetap':'Peralatan dan aset usaha','Aset tetap (harga perolehan)':'Harga beli peralatan / aset usaha','Akumulasi Penyusutan':'Total nilai yang telah menyusut','Akumulasi penyusutan':'Total nilai yang telah menyusut','Harga Pokok Penjualan':'Modal barang yang terjual','Harga pokok penjualan':'Modal barang yang terjual','Prive':'Uang diambil untuk pribadi','Beban Penyusutan':'Biaya penurunan nilai peralatan','Ekuitas':'Modal bersih usaha','Retur Penjualan':'Pembatalan / pengembalian jualan','Retur penjualan':'Pembatalan / pengembalian jualan','Total aset':'Total harta usaha','Total liabilitas':'Total utang usaha','Total liabilitas lancar':'Total utang jatuh tempo ≤ 1 tahun','Total aset lancar':'Harta yang mudah dicairkan / dipakai','ASET LANCAR':'Harta yang mudah dipakai atau dicairkan','ASET TIDAK LANCAR':'Harta untuk penggunaan jangka panjang','LIABILITAS JANGKA PENDEK':'Utang jatuh tempo dalam 1 tahun','LIABILITAS JANGKA PANJANG':'Utang jatuh tempo lebih dari 1 tahun','EKUITAS':'Modal bersih pemilik','TOTAL ASET':'Total harta usaha','TOTAL LIABILITAS':'Total utang usaha','TOTAL EKUITAS':'Modal bersih usaha','Prive / penarikan pemilik':'Uang diambil untuk pribadi','EBIT':'Laba sebelum bunga dan pajak'});
+  function accountHelp(name){const simple=Object.hasOwn(SIMPLE_ACCOUNT_NAMES,name)?SIMPLE_ACCOUNT_NAMES[name]:null;return escapeHtml(name)+(simple?'<small class="account-explainer">'+escapeHtml(simple)+'</small>':'');}
   function renderJournal(){
     const p=periodData();let rows=[];let debit=0,credit=0;
-    p.txs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(tx=>txEntries(tx).forEach((e,i)=>{debit+=e.debit;credit+=e.credit;rows.push(`<tr><td>${fmtDate(tx.date)}</td><td>${escapeHtml(tx.ref)}</td><td><b>${escapeHtml(e.account)}</b></td><td>${escapeHtml(i===0?tx.description:e.note||'')}</td><td class="align-right">${e.debit?rupiah(e.debit):'-'}</td><td class="align-right">${e.credit?rupiah(e.credit):'-'}</td></tr>`);}));
+    p.txs.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(tx=>txEntries(tx).forEach((e,i)=>{debit+=e.debit;credit+=e.credit;rows.push(`<tr><td>${fmtDate(tx.date)}</td><td>${escapeHtml(tx.ref)}</td><td><b>${escapeHtml(e.account)}</b>${SIMPLE_ACCOUNT_NAMES[e.account]?'<small class="account-explainer">'+escapeHtml(SIMPLE_ACCOUNT_NAMES[e.account])+'</small>':''}</td><td>${escapeHtml(i===0?tx.description:e.note||'')}</td><td class="align-right">${e.debit?rupiah(e.debit):'-'}</td><td class="align-right">${e.credit?rupiah(e.credit):'-'}</td></tr>`);}));
     $('journalRows').innerHTML=rows.length?rows.join(''):'<tr><td colspan="6" class="empty-cell">Belum ada jurnal pada periode ini.</td></tr>';
     $('journalTotals').textContent=`Debit ${rupiah(debit)} · Kredit ${rupiah(credit)} · ${debit===credit?'Seimbang':'Periksa jurnal'}`;
   }
   function statementHeader(title,p,asOf=false){return `<div class="statement-header"><h3>${escapeHtml(state.business.name||'Usaha Saya')}</h3><p>${title}</p><p>${asOf?'Per tanggal '+fmtDate(p.to):fmtDate(p.from)+' - '+fmtDate(p.to)}</p></div>`;}
-  function statementTable(rows){return `<table class="statement-table"><tbody>${rows.map(r=>`<tr class="${r.cls||''}"><td>${r.label}</td><td class="align-right">${r.value===null?'':rupiah(r.value)}</td></tr>`).join('')}</tbody></table>`;}
+  function statementTable(rows){return `<table class="statement-table"><tbody>${rows.map(r=>`<tr class="${r.cls||''}"><td>${accountHelp(r.label)}</td><td class="align-right">${r.value===null?'':rupiah(r.value)}</td></tr>`).join('')}</tbody></table>`;}
   function renderReport(){
     const {p,reports}=collectFormalReports(),b=p.endBalances,r=reports.find(x=>x.key===activeReport)||reports[0],title=r.title,rows=r.rows;
     const reportDateText=activeReport==='balance'?'Per tanggal '+fmtDate(p.to):fmtDate(p.from)+' - '+fmtDate(p.to);
@@ -2267,21 +2313,205 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     });
     return reportZip(files);
   }
+  // PDF 1.4, generated from the exact statement rows (not a screenshot or browser print).
+  // Base14 fonts include common Latin letters; unsupported scripts are replaced by '?'.
+  function pdfClean(value){
+    return String(value??'').replace(/[\r\n\t]+/g,' ').replace(/[\u00a0\u202f]/g,' ')
+      .replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"')
+      .replace(/\u2026/g,'...').replace(/[^\u0020-\u007e\u00a1-\u00ff]/gu,'?').replace(/\s+/g,' ').trim();
+  }
+  function pdfShort(value,max){const t=String(value??'');return t.length>max?t.slice(0,max-3)+'...':t;}
+  function pdfLiteral(value){
+    return '('+Array.from(pdfClean(value),c=>{const n=c.charCodeAt(0);return n>126?'\\'+n.toString(8).padStart(3,'0'):/[\\()]/.test(c)?'\\'+c:c;}).join('')+')';
+  }
+  function pdfWidth(value,size,bold=false){
+    return Array.from(pdfClean(value),c=>{
+      if(c===' ')return .278;if(/[0-9]/.test(c))return .556;
+      if(/[ilI.,:;!'|]/.test(c))return .30;if(/[MW@%]/.test(c))return .95;
+      if(/[mw]/.test(c))return .82;if(/[A-Z]/.test(c))return .76;
+      if(/[-()/]/.test(c))return .39;return bold?.60:.56;
+    }).reduce((n,w)=>n+w,0)*size;
+  }
+  function pdfWrap(value,max,size,bold=false){
+    const words=pdfClean(value).split(' '),lines=[];let row='';
+    for(let word of words){
+      if(!word)continue;
+      if(pdfWidth(row?row+' '+word:word,size,bold)<=max){row+=(row?' ':'')+word;continue;}
+      if(row){lines.push(row);row='';}
+      // Break a long unspaced name or URL rather than running into the amount column.
+      while(pdfWidth(word,size,bold)>max){
+        let k=1;while(k<word.length&&pdfWidth(word.slice(0,k+1),size,bold)<=max)k++;
+        lines.push(word.slice(0,k));word=word.slice(k);
+      }
+      row=word;
+    }
+    if(row)lines.push(row);return lines.length?lines:['-'];
+  }
+  function buildReportPDF(reports,business={}){
+    if(!reports.length)throw Error('Tidak ada laporan yang dipilih.');
+    const W=595.28,H=841.89,L=42,R=W-42,CW=R-L;
+    const green='0.08 0.35 0.23',ink='0.12 0.19 0.16',muted='0.30 0.40 0.35',lineColor='0.83 0.89 0.85',soft='0.91 0.96 0.93';
+    const fixed=n=>Number(n.toFixed(2));
+    const pages=[];
+    const money=n=>{
+      if(!Number.isFinite(n))throw Error('Nominal laporan tidak valid. Periksa nilai transaksi dan saldo awal.');
+      return (n<0?'-':'')+'Rp '+new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Math.abs(n));
+    };
+    for(const report of reports){
+      let commands=[],y=0,part=0;
+      const rect=(x,top,w,h,fill)=>commands.push(`${fill} rg ${fixed(x)} ${fixed(H-top-h)} ${fixed(w)} ${fixed(h)} re f`);
+      const line=(x1,top,x2,color=lineColor,width=.5)=>commands.push(`${color} RG ${width} w ${fixed(x1)} ${fixed(H-top)} m ${fixed(x2)} ${fixed(H-top)} l S`);
+      const txt=(value,x,top,size=10,bold=false,color=ink)=>commands.push(`BT /${bold?'F2':'F1'} ${size} Tf ${color} rg 1 0 0 1 ${fixed(x)} ${fixed(H-top-size)} Tm ${pdfLiteral(value)} Tj ET`);
+      const wrapped=(value,x,top,max,size=10,bold=false,color=ink)=>{const lines=pdfWrap(value,max,size,bold);lines.forEach((l,i)=>txt(l,x,top+i*(size+3),size,bold,color));return top+lines.length*(size+3);};
+      const right=(value,x,top,size=10,bold=false,color=ink)=>txt(value,x-pdfWidth(value,size,bold),top,size,bold,color);
+      function start(){
+        part++;commands=[];
+        rect(0,0,W,68,green);
+        // Small book emblem, a simple vector mark matching the finance theme.
+        rect(L,19,34,34,'0.17 0.56 0.38');
+        commands.push('1 1 1 RG 1.4 w '+[L+8,H-41].map(fixed).join(' ')+' m '+[L+8,H-27].map(fixed).join(' ')+' l '+[L+17,H-30].map(fixed).join(' ')+' l '+[L+26,H-27].map(fixed).join(' ')+' l '+[L+26,H-41].map(fixed).join(' ')+' l '+[L+17,H-44].map(fixed).join(' ')+' l h S');
+        commands.push('1 1 1 RG 1 w '+[L+17,H-30].map(fixed).join(' ')+' m '+[L+17,H-44].map(fixed).join(' ')+' l S');
+        txt('M-Finance SmartBook',L+44,20,17,true,'1 1 1');
+        txt('Dikembangkan oleh Miwut',L+44,43,9,false,'0.78 0.93 0.84');
+        y=83;
+        y=wrapped(report.title,L,y,CW,15,true,green)+2;
+        y=wrapped(report.period,L,y,CW,10,false,muted)+3;
+        y=wrapped(business.name||'Usaha Saya',L,y,CW,13,true)+2;
+        if(part===1){
+          const identity=[business.type&&'Jenis usaha: '+business.type,business.city&&'Kota: '+business.city,business.address&&'Alamat: '+business.address,business.phone&&'Tel: '+business.phone,business.email&&'Email: '+business.email,business.nib&&'NIB: '+business.nib,business.npwp&&'NPWP: '+business.npwp].filter(Boolean).join('  |  ');
+          // Bound identity only (not statement data) so an unusually long profile cannot consume a full page.
+          if(identity)y=wrapped(identity.length>300?identity.slice(0,297)+'...':identity,L,y,CW,8,false,muted)+4;
+        }else{txt('Lanjutan laporan',L,y,9,false,muted);y+=13;}
+        y+=6;
+        rect(L,y,CW,22,green);txt('URAIAN',L+10,y+5,10,true,'1 1 1');right('JUMLAH (RUPIAH)',R-10,y+5,10,true,'1 1 1');y+=22;
+      }
+      function end(continued){
+        if(continued)txt('Bersambung ke halaman berikutnya.',L,y+9,9,false,muted);
+        else{
+          let f=y+14;
+          line(L,f,R);f+=8;
+          f=wrapped('Laporan internal disusun dari catatan transaksi dan saldo awal usaha. Belum diaudit atau direviu secara independen.',L,f,CW,8,false,muted)+5;
+          f=wrapped('Kelengkapan dan kebenaran data menjadi tanggung jawab pemilik / pengelola usaha.',L,f,CW,8,false,muted)+8;
+          txt('Disusun oleh',L+12,f,9,true);txt('Mengetahui / Pemilik usaha',L+CW/2+12,f,9,true);
+          const signatureTop=f+29;
+          line(L+12,signatureTop,L+CW/2-15,muted,.7);
+          line(L+CW/2+12,signatureTop,R-15,muted,.7);
+          wrapped(pdfShort(business.preparedBy||'Nama penyusun',75),L+12,signatureTop+4,CW/2-30,8,false,muted);
+          wrapped(pdfShort(business.ownerName||'Nama pemilik',75),L+CW/2+12,signatureTop+4,CW/2-30,8,false,muted);
+        }
+        line(L,796,R);
+        txt('M-Finance SmartBook  |  Miwut',L,808,8,false,muted);
+        pages.push({content:commands.join('\n'),sheet:report.sheet,part});
+      }
+      start();
+      for(let i=0;i<report.rows.length;i++){
+        const r=report.rows[i],section=r.cls==='section',grand=r.cls==='grand-total',total=r.cls==='total';
+        const bold=section||grand||total,indent=r.cls==='indent'?15:0;
+        const lines=pdfWrap(r.label,CW-166-indent,9.5,bold);
+        const height=Math.max(16,lines.length*12+4);
+        const last=i===report.rows.length-1;
+        // Always leave room for signatures and note; do not orphan a section heading.
+        const reserve=section&&i+1<report.rows.length?21:0;
+        if(y+height+reserve>686){end(true);start();}
+        if(section||grand||total)rect(L,y,CW,height,grand?'0.80 0.91 0.83':soft);
+        if(grand)line(L,y,R,green,1.2);
+        lines.forEach((label,n)=>txt(label,L+10+indent,y+3+n*12,9.5,bold,section?green:ink));
+        if(r.value!==null&&r.value!==undefined){
+          const val=money(r.value);let size=9.5;
+          while(pdfWidth(val,size,bold)>145&&size>6)size-=.5;
+          right(val,R-10,y+3,size,bold,r.value<0?'0.56 0.17 0.16':ink);
+        }
+        line(L,y+height,R);
+        y+=height;
+        if(last)end(false);
+      }
+      if(!report.rows.length)end(false);
+    }
+    // All object bodies are ASCII; their string lengths therefore equal byte offsets.
+    const objects=[null,'<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+    const kids=[];
+    pages.forEach((page,i)=>{
+      const pageId=objects.length,contentId=pageId+1;kids.push(pageId+' 0 R');
+      const footer=`BT /F1 8 Tf ${muted} rg 1 0 0 1 ${fixed(R-91)} 25.89 Tm ${pdfLiteral('Halaman '+(i+1)+' dari '+pages.length)} Tj ET`;
+      const stream=page.content+'\n'+footer+'\n';
+      objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`,`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
+    });
+    objects[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
+    let pdf='%PDF-1.4\n%M-Finance SmartBook\n';const offsets=[0];
+    for(let id=1;id<objects.length;id++){offsets[id]=pdf.length;pdf+=id+' 0 obj\n'+objects[id]+'\nendobj\n';}
+    const xref=pdf.length;
+    pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+    return new Blob([pdf],{type:'application/pdf'});
+  }
+
+  function reportExportFeedback(message,error=false){
+    const el=$('reportExportStatus');
+    if(el){el.textContent=message;el.classList.toggle('error',error);}
+    toast(message);
+  }
+  function reportSelection(all){
+    const session=getSession();
+    if(!session||(session.role==='user'&&!licenseIsActive()))throw Error('Masuk dengan akun dan lisensi yang aktif untuk mengekspor laporan.');
+    const {from,to}=getPeriod();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)throw Error('Pilih tanggal awal dan akhir laporan yang benar.');
+    const {p,reports}=collectFormalReports();
+    const chosen=all?reports:reports.filter(r=>r.key===activeReport);
+    if(!chosen.length)throw Error('Laporan tidak ditemukan. Pilih salah satu tab laporan.');
+    // Validate without masking invalid amounts as Rp0.
+    for(const report of chosen)for(const row of report.rows)if(row.value!==null&&!Number.isFinite(row.value))throw Error('Nominal pada '+row.label+' tidak valid. Periksa kembali saldo awal dan transaksi.');
+    return {p,reports:chosen,name:'M-Finance-SmartBook-'+(all?'4-Laporan':chosen[0].sheet.replace(/ /g,'-'))+'-'+p.from+'-sampai-'+p.to};
+  }
+  function saveReportBlob(blob,name){
+    if(!blob||!blob.size)throw Error('File kosong. Silakan coba kembali.');
+    if(typeof navigator!=='undefined'&&typeof navigator.msSaveOrOpenBlob==='function'){
+      navigator.msSaveOrOpenBlob(blob,name);return;
+    }
+    // Synchronous click in the user's event handler preserves download permission.
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=name;link.rel='noopener';link.style.display='none';
+    try{document.body.appendChild(link);link.click();}
+    finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);}
+  }
+  function buildReportCSV(reports,businessName){
+    const quote=(v,numeric=false)=>{
+      let data=String(v??'');
+      if(!numeric&&/^[\s]*[=+@-]/.test(data))data="'"+data;
+      return '"'+data.replace(/"/g,'""')+'"';
+    };
+    const rows=[];
+    for(const r of reports){
+      rows.push([quote(r.title),quote(businessName)],[quote(r.period),quote('')],[quote('Uraian'),quote('Jumlah (Rp)')]);
+      for(const x of r.rows)rows.push([quote(x.label),x.value==null?quote(''):quote(x.value,true)]);
+      rows.push(['','']);
+    }
+    return new Blob(['\ufeff'+rows.map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  }
   function exportReportExcel(all){
-    const session=getSession(),english=currentLanguage==='en';
-    if(!session||(session.role==='user'&&!licenseIsActive())){toast(english?'Sign in with an active account to export.':'Masuk dengan akun aktif untuk mengekspor laporan.');return;}
-    if(!$('fromDate').value||!$('toDate').value||$('fromDate').value>$('toDate').value){toast(english?'Choose a valid reporting period.':'Pilih periode laporan yang valid.');return;}
     try{
-      const {p,reports}=collectFormalReports();
-      const selection=all?reports:reports.filter(r=>r.key===activeReport);
-      if(!selection.length)throw Error('Laporan tidak ditemukan.');
-      const blob=buildReportWorkbook(selection,state.business.name);
-      const name='M-Finance-SmartBook-'+(all?'4-Laporan':selection[0].sheet.replace(/ /g,'-'))+'-'+p.from+'-sampai-'+p.to+'.xlsx';
-      const url=URL.createObjectURL(blob),link=document.createElement('a');
-      link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
-      toast(english?'Excel download started.':'Unduhan Excel dimulai.');
-    }catch(err){console.error('Excel export:',err);toast((english?'Excel export failed: ':'Gagal mengekspor Excel: ')+err.message);}
+      const {reports,name}=reportSelection(all);
+      saveReportBlob(buildReportWorkbook(reports,state.business?.name),name+'.xlsx');
+      reportExportFeedback('Unduhan Excel dimulai. Buka file .xlsx di folder Unduhan perangkat Anda.');
+    }catch(err){
+      console.error('Excel export:',err);
+      reportExportFeedback('Excel gagal: '+(err?.message||'Kesalahan unduhan')+'. Coba CSV cadangan atau kirim pesan ini kepada administrator.',true);
+    }
+  }
+  function exportReportPDF(all){
+    try{
+      const {reports,name}=reportSelection(all);
+      saveReportBlob(buildReportPDF(reports,state.business||{}),name+'.pdf');
+      reportExportFeedback('Unduhan PDF dimulai. '+(all?'Keempat laporan berada di satu file.':'File memuat tab laporan yang Anda pilih.'));
+    }catch(err){
+      console.error('PDF export:',err);
+      reportExportFeedback('PDF gagal: '+(err?.message||'Kesalahan unduhan')+'. Periksa periode dan coba kembali.',true);
+    }
+  }
+  function exportReportCSV(){
+    try{
+      const {reports,name}=reportSelection(true);
+      saveReportBlob(buildReportCSV(reports,state.business?.name),name+'.csv');
+      reportExportFeedback('Unduhan CSV 4 laporan dimulai. File dapat dibuka di Excel (pisahkan kolom dengan titik koma bila diperlukan).');
+    }catch(err){reportExportFeedback('CSV gagal: '+(err?.message||'Kesalahan unduhan'),true);}
   }
 
   function ratioCard(title,subtitle,items){return `<article class="ratio-card"><h3>${title}</h3><p>${subtitle}</p><div class="ratio-list">${items.map(x=>`<div class="ratio-item"><span>${x.label}</span><b>${x.value}</b><small>${x.formula}</small></div>`).join('')}</div></article>`;}
@@ -2399,7 +2629,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       ['Utang pajak penghasilan','taxPayable'],['Pinjaman jangka pendek','shortLoan'],['Total liabilitas lancar','currentLiabilities'],
       ['Pinjaman jangka panjang','longLoan'],['Total liabilitas','totalLiabilities'],['Ekuitas','equity']
     ];
-    const row=(label,x,y,z)=>`<tr><td>${escapeHtml(label)}</td>${[x,y,z].map(v=>`<td class="align-right">${v==null?'—':rupiah(v)}</td>`).join('')}</tr>`;
+    const row=(label,x,y,z)=>`<tr><td>${accountHelp(label)}</td>${[x,y,z].map(v=>`<td class="align-right">${v==null?'—':rupiah(v)}</td>`).join('')}</tr>`;
     const section=label=>`<tr class="ratio-source-section"><td colspan="4">${escapeHtml(label)}</td></tr>`;
     const flows=[['Penjualan bruto','grossSales'],['Retur penjualan','returns'],['Penjualan bersih','income'],['Penjualan kredit bersih','creditSales'],['Pembelian persediaan kredit','creditPurchases'],['Harga pokok penjualan','cogs'],['Laba kotor','grossProfit'],['Beban operasional','expenses'],['Penyusutan','depreciation'],['Laba operasional','operatingProfit'],['Pendapatan lain-lain','otherIncome'],['EBIT','ebit'],['Beban bunga','interest'],['Laba sebelum pajak','pretax'],['Beban pajak penghasilan','tax'],['Laba bersih','profit']];
     $('ratioSourceRows').innerHTML=section('Saldo akun neraca')+balance.map(([label,k])=>row(label,a[k],b[k],(a[k]+b[k])/2)).join('')+row('Modal kerja bersih',a.currentAssets-a.currentLiabilities,b.currentAssets-b.currentLiabilities,calc.avgWC)+section('Nilai dari transaksi periode')+flows.map(([label,k])=>row(label,null,null,p[k])).join('');
@@ -2438,8 +2668,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     const hpp=['sale_cash','sale_credit','return_cash','return_credit'].includes(type),loan=['loan_received','loan_payment'].includes(type),interest=type==='loan_payment';
     $('hppField').classList.toggle('hidden',!hpp);$('categoryField').classList.remove('hidden');$('loanClassField').classList.toggle('hidden',!loan);$('interestField').classList.toggle('hidden',!interest);
     $('methodField').classList.toggle('hidden',['sale_credit','return_credit','purchase_inventory_credit','expense_credit','prepaid_recognize','tax_expense_credit','depreciation'].includes(type));
-    const hints={sale_cash:'Debit Kas/Bank, Kredit Penjualan. HPP akan menambah beban pokok dan mengurangi persediaan.',sale_credit:'Debit Piutang Usaha, Kredit Penjualan. HPP akan menambah beban pokok dan mengurangi persediaan.',purchase_inventory_credit:'Debit Persediaan, Kredit Utang Usaha.',expense_credit:'Debit Beban, Kredit Utang Usaha.',loan_payment:'Nominal adalah pokok pinjaman. Bunga diisi terpisah dan ditambahkan pada pengeluaran kas.',depreciation:'Debit Beban Penyusutan, Kredit Akumulasi Penyusutan.',return_cash:'Retur mengurangi penjualan dan kas. Isi HPP barang yang kembali ke persediaan (nol bila tidak ada).',return_credit:'Retur mengurangi penjualan dan piutang. Isi HPP barang yang kembali ke persediaan (nol bila tidak ada).',investment_redeem:'Catat nilai tercatat investasi yang dicairkan. Keuntungan dicatat terpisah sebagai pendapatan lain-lain.',prepaid_recognize:'Debit beban dan kredit beban dibayar di muka. Tidak ada pengeluaran kas saat pengakuan.',pay_expense_payable:'Debit utang beban dan kredit kas/bank. Jangan catat beban yang sama dua kali.',tax_expense_cash:'Catat beban pajak penghasilan (PPh), bukan PPN titipan.',tax_expense_credit:'Debit beban pajak penghasilan dan kredit utang pajak.',pay_tax:'Debit utang pajak penghasilan dan kredit kas/bank. Beban sudah diakui sebelumnya.'};
-    $('transactionHint').textContent=hints[type]||'Jurnal debit-kredit akan dibentuk otomatis berdasarkan jenis transaksi.';
+    $('hppLabel').textContent=type.startsWith('return_')?'Modal barang yang kembali ke stok (Rp)':'Modal barang yang terjual / HPP (Rp)';
+    $('hppHelp').textContent=type.startsWith('return_')?'Isi harga modal barang yang benar-benar kembali ke stok. Jika tidak ada barang kembali, isi 0.':'Contoh: harga jual Rp5.000, modal bahan/barang Rp3.000, isi Rp3.000. Untuk jasa tanpa stok, isi 0.';
+    $('transactionHint').textContent=SIMPLE_TX_HINTS[type]||'Jurnal dibuat otomatis. Pastikan kegiatan yang dipilih sudah sesuai.';
   }
   function saveTransaction(e){
     e.preventDefault();const id=$('editingId').value||`TX-${Date.now()}`;const amount=number($('txAmount').value),hpp=number($('txHpp').value),interest=number($('txInterest').value),type=$('txType').value;
@@ -2564,10 +2795,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     $('waccForm').addEventListener('submit',e=>{e.preventDefault();const ke=Number($('waccKe').value),kd=Number($('waccKd').value),tax=Number($('waccTax').value);const p=periodData(),b=p.endBalances,debt=(Number(b.shortLoan)||0)+(Number(b.longLoan)||0);if([ke,kd,tax].some(v=>!Number.isFinite(v)||v<0||v>100)){toast('Persentase WACC harus antara 0 sampai 100.');return;}if(ke<=0){toast('Biaya modal sendiri (Ke) harus lebih dari 0%.');return;}if(debt>0&&kd<=0){toast('Usaha memiliki pinjaman berbunga. Masukkan Kd lebih dari 0%.');return;}state.analysisSettings={costEquity:ke,costDebt:kd,taxRate:tax};saveState();toast('Parameter WACC berhasil disimpan dan dihitung.');});
     $('transactionSearch').addEventListener('input',renderTransactions);$('transactionTypeFilter').addEventListener('change',renderTransactions);
     document.body.addEventListener('click',e=>{const edit=e.target.closest('[data-edit]');const del=e.target.closest('[data-delete]');if(edit){const tx=state.transactions.find(t=>t.id===edit.dataset.edit);if(tx)openTransaction(tx);}if(del)deleteTransaction(del.dataset.delete);});
-    document.querySelectorAll('.report-tab').forEach(b=>b.addEventListener('click',()=>{activeReport=b.dataset.report;document.querySelectorAll('.report-tab').forEach(x=>x.classList.toggle('active',x===b));renderReport();}));
+    document.querySelectorAll('.report-tab').forEach(b=>b.addEventListener('click',()=>{activeReport=b.dataset.report;$('reportExportStatus').textContent='';document.querySelectorAll('.report-tab').forEach(x=>x.classList.toggle('active',x===b));renderReport();}));
     $('exportAllReportsExcel').addEventListener('click',()=>exportReportExcel(true));
     $('exportCurrentReportExcel').addEventListener('click',()=>exportReportExcel(false));
-    $('printReport').addEventListener('click',()=>{renderFormalPrintPackage();window.print();});$('printJournal').addEventListener('click',()=>{const w=window.open('','_blank');w.document.write(`<html><head><title>Jurnal M-Finance SmartBook</title><style>body{font:12px Arial;padding:30px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left}
+    window.addEventListener('beforeprint',()=>{if(getSession()&&$('view-reports').classList.contains('active'))renderFormalPrintPackage();});
+    $('printReport').addEventListener('click',()=>exportReportPDF(true));
+    $('exportCurrentReportPDF').addEventListener('click',()=>exportReportPDF(false));
+    $('exportReportCsv').addEventListener('click',exportReportCSV);$('printJournal').addEventListener('click',()=>{const w=window.open('','_blank');w.document.write(`<html><head><title>Jurnal M-Finance SmartBook</title><style>body{font:12px Arial;padding:30px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:8px;text-align:left}
 /* M-Finance SmartBook v1.6 - bilingual interface and separate Admin/User access */
 .login-screen{overflow-y:auto;}
 .login-card{max-height:calc(100vh - 32px);overflow-y:auto;}
@@ -2724,12 +2958,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   const oldRenderLicenses=renderAdminIssuedLicenses;
   renderAdminIssuedLicenses=()=>{
     oldRenderLicenses();
+    syncDirectActivationButton();
     $('adminIssuedLicensesList')?.querySelectorAll('[data-issued-action="copy"]').forEach(b=>{if(!onlineLicenses.find(l=>l.id===b.dataset.issuedId&&l.fullCode))b.remove();});
   };
   function setLicense(l){licenseState=l?{...l,source:'cloud',activatedBy:onlineUser?.username}:null;}
   function closeIntro(){const i=$('cinematicIntro');i.classList.add('hidden');i.setAttribute('aria-hidden','true');$('loginScreen').inert=false;$('appRoot').inert=false;}
   function clearSessionUI(){
     if($('adminRecoveryModal').open)$('adminRecoveryModal').close();clearAdminRecovery();
+    if($('directExistingLicenseModal').open)$('directExistingLicenseModal').close();clearExistingActivation();$('adminLicenseResult').classList.add('hidden');$('adminLicenseGeneratedCode').textContent='';
     sessionStorage.removeItem(AUTH_SESSION_KEY);onlineUser=null;currentRole=null;licenseState=null;accounts.users=[];onlineLicenses=[];state=blankState();onlineVersion=dirty=saved=0;conflict=false;
     updateAuthVisibility();$('loginLicenseGate').classList.add('hidden');$('passwordForm').classList.remove('hidden');renderAll();
   }
@@ -2745,7 +2981,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     if(u.role==='user'&&!licenseIsActive()){
       sessionStorage.removeItem(AUTH_SESSION_KEY);updateAuthVisibility();$('loginLicenseGate').classList.remove('hidden');$('loginUsername').value=u.username;
       feedback('loginFeedback','Akun UMKM terautentikasi. Aktifkan lisensi untuk masuk.');
-      feedback('loginLicenseFeedback','Masukkan kode yang diterbitkan administrator.');return;
+      feedback('loginLicenseFeedback','Tunggu aktivasi langsung administrator atau masukkan kode lisensi.');return;
     }
     const remote=await api('/api/workspace');
     onlineVersion=remote.version;state=fromRemote(remote.data,u);dirty=saved=0;conflict=false;
@@ -2761,8 +2997,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     e.preventDefault();const submit=$('loginForm').querySelector('button[type="submit"]');submit.disabled=true;
     try{
       feedback('loginFeedback','Menghubungkan ke server…');
-      const data=await api('/api/auth/login','POST',{role:$('loginRole').value,username:$('loginUsername').value.trim(),password:$('loginPassword').value});
-      $('loginPassword').value='';await acceptSession(data);
+      const enteredPassword=$('loginPassword').value;
+      const data=await api('/api/auth/login','POST',{role:$('loginRole').value,username:$('loginUsername').value.trim(),password:enteredPassword});
+      $('loginPassword').value='';
+      if(data.requiresPasswordChange){
+        clearSessionUI();showRegistration(false);$('loginRole').value='user';toggleLoginRole();$('loginUsername').value=data.username;openUserRecoveryForm();
+        $('recoveryUsername').value=data.username;$('recoveryCode').value=enteredPassword;
+        feedback('recoveryFeedback','Sandi sementara terverifikasi. Buat kata sandi tetap baru untuk melanjutkan.');$('recoveryNewPassword').focus();return;
+      }
+      await acceptSession(data);
     }catch(err){feedback('loginFeedback',err.message,true);}finally{submit.disabled=false}
   };
   handleRegistration=async e=>{
@@ -2782,15 +3025,68 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     e.preventDefault();try{const r=await api('/api/licenses/activate','POST',{code:$('licenseCodeInput').value});setLicense(r.license);$('licenseCodeInput').value='';renderLicense();toast('Lisensi aktif.');}catch(err){feedback('licenseFeedback',err.message,true);}
   };
   resetLicense=()=>toast('Lisensi online dikelola oleh Administrator.');
+  function syncDirectActivationButton(){
+    $('adminActivateDirect').disabled=!$('adminLicenseUser').value||adminLicenseBusy;
+    $('adminCreateCode').disabled=adminLicenseBusy;
+  }
+  let adminLicenseBusy=false, existingLicenseTarget=null;
+  function showLicenseResult(license,direct){
+    $('adminLicenseResultTitle').textContent=direct?'LISENSI AKTIF DI SERVER':'KODE LISENSI BARU';
+    $('adminLicenseGeneratedCode').textContent=direct?license.plan+' · @'+(license.activatedBy||license.assignedUsername)+' · sampai '+displayDate(license.expiresAt):license.code;
+    $('copyGeneratedLicense').classList.toggle('hidden',direct);
+    $('adminLicenseResult').classList.remove('hidden');
+    $('adminLicenseFeedback').textContent=direct?'Aktivasi berhasil. Pengguna dapat langsung masuk tanpa kode.':'Kode lengkap hanya ditampilkan saat diterbitkan. Salin dan berikan pada UMKM.';
+  }
   handleAdminLicenseSubmit=async e=>{
-    e.preventDefault();try{
-      const r=await api('/api/admin/licenses','POST',{plan:$('adminLicensePlan').value,days:Number($('adminLicenseDays').value),assignedUsername:$('adminLicenseUser').value,note:$('adminLicenseNote').value});
-      await refreshAdmin();onlineLicenses=onlineLicenses.map(l=>l.id===r.license.id?{...r.license,fullCode:true}:l);renderAdminIssuedLicenses();
-      $('adminLicenseGeneratedCode').textContent=r.license.code;$('adminLicenseResult').classList.remove('hidden');$('adminLicenseFeedback').textContent='Kode lengkap hanya ditampilkan saat diterbitkan. Salin dan berikan pada UMKM.';$('adminLicenseNote').value='';
-    }catch(err){toast(err.message)}
+    e.preventDefault();
+    if(currentRole!=='admin'||adminLicenseBusy)return;
+    const direct=e.submitter?.dataset.direct==='true',username=$('adminLicenseUser').value;
+    const days=Number($('adminLicenseDays').value),plan=$('adminLicensePlan').value;
+    if(direct&&!username){toast('Pilih akun UMKM terlebih dahulu.');return;}
+    if(direct&&!confirm('Aktifkan '+plan+' untuk @'+username+' selama '+days+' hari? Jika lisensi masih aktif, durasi akan ditambahkan.'))return;
+    adminLicenseBusy=true;syncDirectActivationButton();
+    $('adminLicenseResult').classList.add('hidden');$('adminLicenseGeneratedCode').textContent='';$('adminLicenseFeedback').textContent=direct?'Mengaktifkan lisensi…':'Membuat kode…';
+    try{
+      const r=await api('/api/admin/licenses','POST',{plan,days,assignedUsername:username,note:$('adminLicenseNote').value,activateNow:direct});
+      // Older API versions ignore activateNow. Never report success unless the server confirms active.
+      const actualDirect=r.license.status==='active';
+      showLicenseResult(r.license,actualDirect);
+      if(direct&&!actualDirect)$('adminLicenseFeedback').textContent='Server lama belum mendukung aktivasi langsung. Kode dibuat, tetapi belum aktif. Unggah lib/app.mjs versi 2.6.';
+      $('adminLicenseNote').value='';
+      try{await refreshAdmin();if(!actualDirect){onlineLicenses=onlineLicenses.map(l=>l.id===r.license.id?{...r.license,fullCode:true}:l);renderAdminIssuedLicenses();}}catch(err){toast('Lisensi sudah disimpan di server. Daftar belum diperbarui: '+err.message);}
+    }catch(err){$('adminLicenseFeedback').textContent=err.message;toast(err.message)}
+    finally{adminLicenseBusy=false;syncDirectActivationButton();}
   };
+  function clearExistingActivation(){
+    existingLicenseTarget=null;$('directExistingLicenseForm').reset();$('existingLicenseSummary').textContent='';$('existingLicenseUser').innerHTML='';$('confirmExistingActivation').disabled=false;feedback('existingLicenseFeedback','');
+  }
+  function openExistingActivation(l){
+    if(l.status!=='unused'||currentRole!=='admin')return;
+    clearExistingActivation();existingLicenseTarget=l.id;
+    $('existingLicenseSummary').textContent=l.plan+' · '+l.days+' hari · '+l.code;
+    const users=accounts.users.filter(u=>u.status==='approved'&&(!l.assignedUsername||u.username.toLowerCase()===l.assignedUsername.toLowerCase()));
+    const select=$('existingLicenseUser');
+    select.innerHTML='<option value="">Pilih akun UMKM</option>'+users.map(u=>`<option value="${escapeHtml(u.username)}">${escapeHtml(u.businessName||u.username)} · @${escapeHtml(u.username)}</option>`).join('');
+    if(l.assignedUsername&&users.length===1)select.value=users[0].username;
+    if(!users.length){feedback('existingLicenseFeedback','Akun yang terikat belum aktif atau tidak tersedia.',true);$('confirmExistingActivation').disabled=true;}
+    $('directExistingLicenseModal').showModal();
+  }
+  async function confirmExistingActivation(e){
+    e.preventDefault();
+    const id=existingLicenseTarget,username=$('existingLicenseUser').value,button=$('confirmExistingActivation');
+    if(!id||!username||currentRole!=='admin'||button.disabled)return;
+    button.disabled=true;feedback('existingLicenseFeedback','Mengaktifkan di server…');
+    try{
+      const r=await api('/api/admin/licenses/'+encodeURIComponent(id)+'/activate','POST',{assignedUsername:username});
+      if(r.license.status!=='active')throw Error('Server belum mengonfirmasi aktivasi.');
+      if(existingLicenseTarget===id)$('directExistingLicenseModal').close();
+      showLicenseResult(r.license,true);try{await refreshAdmin();}catch(err){toast('Lisensi aktif. Perbarui daftar secara manual.');}
+    }catch(err){if(existingLicenseTarget===id)feedback('existingLicenseFeedback',err.message,true);}
+    finally{if(existingLicenseTarget===id)button.disabled=false;}
+  }
   handleAdminIssuedLicenseAction=async e=>{
-    const b=e.target.closest('[data-issued-action]');if(!b)return;const l=onlineLicenses.find(l=>l.id===b.dataset.issuedId);if(!l)return;
+    const b=e.target.closest('[data-issued-action]');if(!b||currentRole!=='admin')return;const l=onlineLicenses.find(l=>l.id===b.dataset.issuedId);if(!l)return;
+    if(b.dataset.issuedAction==='activate'){openExistingActivation(l);return;}
     if(b.dataset.issuedAction==='copy'&&l.fullCode){try{await navigator.clipboard.writeText(l.code);toast('Kode disalin.')}catch{window.prompt('Salin kode:',l.code)}}
     else if(b.dataset.issuedAction==='revoke'&&confirm('Cabut akses lisensi ini?')){try{await api('/api/admin/licenses/'+l.id+'/revoke','PATCH',{});await refreshAdmin();toast('Lisensi dicabut.')}catch(err){toast(err.message)}}
   };
@@ -2798,6 +3094,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     const b=e.target.closest('[data-user-action]');if(!b)return;const u=accounts.users.find(u=>u.id===b.dataset.userId);if(!u)return;
     const action=b.dataset.userAction;if(action==='details'){showRegisteredUserDetails(u);return;}
     if(action==='reset-password'){openAdminRecovery(u);return;}
+    if(action==='activate-direct'){go('license');$('adminLicenseUser').value=u.username;syncDirectActivationButton();$('adminLicensePanel').scrollIntoView({behavior:'smooth',block:'start'});$('adminLicensePlan').focus();return;}
     if(action==='delete'&&!confirm('Hapus akun beserta seluruh data ruang kerja secara permanen?'))return;
     try{await api('/api/admin/users/'+u.id,action==='delete'?'DELETE':'PATCH',action==='delete'?undefined:{status:action==='approve'?'approved':'rejected'});await refreshAdmin();toast('Database akun diperbarui.')}catch(err){toast(err.message)}
   };
@@ -2817,7 +3114,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       const result=await api('/api/admin/users/'+encodeURIComponent(targetId)+'/password-reset','POST',{adminPassword:$('adminRecoveryPassword').value});
       if(!$('adminRecoveryModal').open||recoveryTargetId!==targetId)return;
       $('adminRecoveryCode').textContent=result.code;$('adminRecoveryExpires').textContent='Berlaku sampai '+new Date(result.expiresAt).toLocaleString('id-ID');
-      $('adminRecoveryCodeResult').classList.remove('hidden');$('adminRecoveryInput').classList.add('hidden');submit.classList.add('hidden');feedback('adminRecoveryFeedback','Kode berhasil dibuat. Bagikan hanya ke pemilik akun.');
+      $('adminRecoveryCodeResult').classList.remove('hidden');$('adminRecoveryInput').classList.add('hidden');submit.classList.add('hidden');feedback('adminRecoveryFeedback','Sandi sementara berhasil dibuat. Bagikan hanya kepada pemilik akun.');
     }catch(err){if($('adminRecoveryModal').open&&recoveryTargetId===targetId)feedback('adminRecoveryFeedback',err.message,true);}
     finally{if(recoveryTargetId===targetId){$('adminRecoveryPassword').value='';submit.disabled=false;}}
   }
@@ -2871,7 +3168,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     await flush();if(dirty!==saved){toast('Data belum tersimpan. Coba lagi atau ekspor backup sebelum menutup halaman.');return;}
     try{await api('/api/auth/logout','POST',{});clearSessionUI();feedback('loginFeedback','Anda telah keluar.');}catch(err){toast(err.message)}
   };
+  let licenseGateChecking=false;
+  async function checkDirectLicense(silent=false){
+    if(licenseGateChecking||$('loginLicenseGate').classList.contains('hidden')||!onlineUser||onlineUser.role!=='user')return;
+    licenseGateChecking=true;$('checkDirectLicense').disabled=true;
+    const username=onlineUser.username;
+    try{
+      const result=await api('/api/auth/me');
+      if(!onlineUser||onlineUser.username!==username||$('loginLicenseGate').classList.contains('hidden'))return;
+      if(result.license&&Number(result.license.expiresAt)>Date.now()){await acceptSession(result);toast('Lisensi sudah aktif. Selamat datang!');}
+      else if(!silent)feedback('loginLicenseFeedback','Lisensi belum aktif. Hubungi administrator atau cek ulang setelah aktivasi.');
+    }catch(err){if(!silent)feedback('loginLicenseFeedback',err.message,true);}
+    finally{licenseGateChecking=false;$('checkDirectLicense').disabled=false;}
+  }
   async function startOnline(){
+    $('adminLicenseUser').addEventListener('change',syncDirectActivationButton);
+    $('directExistingLicenseForm').addEventListener('submit',confirmExistingActivation);
+    $('directExistingLicenseModal').addEventListener('close',clearExistingActivation);
+    $('checkDirectLicense').addEventListener('click',()=>checkDirectLicense());
+    setInterval(()=>checkDirectLicense(true),15000);
     $('openUserRecovery').addEventListener('click',openUserRecoveryForm);
     $('userRecoveryForm').addEventListener('submit',recoverUserPassword);
     $('userRecoveryModal').addEventListener('close',()=>{$('userRecoveryForm').reset();feedback('recoveryFeedback','');});
@@ -2889,7 +3204,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     try{const health=await api('/api/health');if(!health.ok)throw Error('Server belum siap.');label.dataset.status='ready';label.lastElementChild.textContent='Server terhubung · siap masuk';}
     catch(e){label.dataset.status='error';label.lastElementChild.textContent='Server belum siap · '+e.message;}
     try{await acceptSession(await api('/api/auth/me'));}catch(e){if(e.status!==401){feedback('loginFeedback',e.message,true);}else $('loginLicenseGate').classList.add('hidden');}
-    setInterval(async()=>{if(!getSession()||dirty!==saved||flushPromise)return;try{const r=await api('/api/workspace');if(r.version>onlineVersion){onlineVersion=r.version;state=fromRemote(r.data,onlineUser);renderAll();onlineStatus('Diperbarui dari server');}}catch(e){if(e.status===401||e.status===403){clearSessionUI();feedback('loginFeedback','Sesi atau lisensi tidak aktif. Masuk kembali.',true)}}},20000);
+    setInterval(async()=>{if(!getSession()||dirty!==saved||flushPromise)return;try{if(onlineUser?.role==='user'){const me=await api('/api/auth/me');if(!me.license||Number(me.license.expiresAt)<=Date.now()){clearSessionUI();feedback('loginFeedback','Lisensi tidak aktif. Hubungi administrator.',true);return;}setLicense(me.license);renderLicense();}const r=await api('/api/workspace');if(r.version>onlineVersion){onlineVersion=r.version;state=fromRemote(r.data,onlineUser);renderAll();onlineStatus('Diperbarui dari server');}}catch(e){if(e.status===401||e.status===403){clearSessionUI();feedback('loginFeedback','Sesi atau lisensi tidak aktif. Masuk kembali.',true)}}},20000);
   }
 
   init();

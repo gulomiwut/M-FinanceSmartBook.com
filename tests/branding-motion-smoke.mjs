@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const src=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+assert.match(src,/<title>ManFin SmartBook \| Miwut<\/title>/);
+assert.equal(src.includes('M-Finance'),false);
+assert.equal(src.includes('Smart Book'),false);
+assert.equal((src.match(/class="manfin-flow-scene"/g)||[]).length,3);
+assert.match(src,/id="globalMotionToggle"/);
+assert.equal((src.match(/class="manfin-orbit-field"/g)||[]).length,3);
+assert.match(src,/class="manfin-coin-stack"/);
+assert.match(src,/@media\(prefers-reduced-motion:reduce\)\{\.manfin-orbit-field/);
+assert.match(src,/\.login-screen\.cine-paused \.login-brand-mark/);
+assert.match(src,/\.app-shell\.motion-off \*/);
+assert.match(src,/ManFin-SmartBook-backup/);
+assert.match(src,/ManFin-SmartBook-transaksi/);
+const start=src.indexOf('  function initCinematicIntro(){');
+const end=src.indexOf('\n  }',start)+4;
+assert.ok(start>=0&&end>start);
+function setup(reduced){
+ const nodes=new Map();
+ const get=id=>{
+  if(!nodes.has(id)){
+   const classes=new Set(),attributes=new Map(),events=new Map(),style=new Map();
+   nodes.set(id,{classes,attributes,events,values:style,style:{setProperty:(k,v)=>style.set(k,v)},classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k),contains:k=>classes.has(k),add:k=>classes.add(k),remove:k=>classes.delete(k)},setAttribute:(k,v)=>attributes.set(k,v),addEventListener:(k,v)=>events.set(k,v),focus:()=>{},getClientRects:()=>[],getBoundingClientRect:()=>({left:0,top:0,width:100,height:100})});
+  }
+  return nodes.get(id);
+ };
+ const ctx=vm.createContext({$:get,window:{matchMedia:()=>({matches:reduced})},sessionStorage:{getItem:()=>1},getSession:()=>null});
+ vm.runInContext(src.slice(start,end)+'\ninitCinematicIntro();',ctx);
+ return get;
+}
+let get=setup(false);
+assert.equal(get('cinematicIntro').classes.has('cine-paused'),false);
+get('cinematicPause').events.get('click')();
+assert.equal(get('loginScreen').classes.has('cine-paused'),true);
+assert.equal(get('loginMotionToggle').attributes.get('aria-pressed'),'true');
+assert.equal(get('cinematicWorld').values.get('--cine-x'),'0deg');
+get('loginMotionToggle').events.get('click')();
+assert.equal(get('cinematicIntro').classes.has('cine-paused'),false);
+assert.equal(get('cinematicPause').attributes.get('aria-pressed'),'false');
+get=setup(true);
+assert.equal(get('cinematicIntro').classes.has('cine-paused'),true);
+assert.equal(get('loginScreen').classes.has('cine-paused'),true);
+console.log('PASS: new brand, three animation scenes, shared intro/login pause and reduced-motion preference.');
+const dashStart=src.indexOf('  function initDashboardMotion(){');
+const dashEnd=src.indexOf('\n  }',dashStart)+4;
+assert.ok(dashStart>=0&&dashEnd>dashStart);
+const nodes=setup(false);
+const prefs=new Map();
+const dashContext=vm.createContext({$:nodes,window:{matchMedia:()=>({matches:false})},localStorage:{getItem:k=>prefs.get(k),setItem:(k,v)=>prefs.set(k,v)}});
+vm.runInContext(src.slice(dashStart,dashEnd)+'\ninitDashboardMotion();',dashContext);
+assert.equal(nodes('appRoot').classes.has('motion-off'),false);
+nodes('globalMotionToggle').events.get('click')();
+assert.equal(nodes('appRoot').classes.has('motion-off'),true);
+assert.equal(nodes('motionToggle').attributes.get('aria-pressed'),'true');
+assert.equal(prefs.get('mfin_motion_disabled'),'1');
+nodes('motionToggle').events.get('click')();
+assert.equal(nodes('appRoot').classes.has('motion-off'),false);
+assert.equal(nodes('globalMotionToggle').attributes.get('aria-pressed'),'false');
+assert.equal(prefs.get('mfin_motion_disabled'),'0');
+console.log('PASS: sidebar and dashboard animation controls synchronize and save preference.');
